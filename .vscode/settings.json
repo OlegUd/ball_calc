@@ -1,0 +1,13 @@
+{
+  "terminal.integrated.env.osx": {
+    "PATH": "/Users/imac/.platformio/penv/bin:/Users/imac/.platformio/penv:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Wireshark.app/Contents/MacOS",
+    "PLATFORMIO_CALLER": "vscode"
+  },
+  "files.associations": {
+    "*.ino": "cpp",
+    "functional": "cpp",
+    "limits": "cpp"
+  },
+  "C_Cpp.errorSquiggles": "Disabled",
+  "C_Cpp.dimInactiveRegions": false,
+}
