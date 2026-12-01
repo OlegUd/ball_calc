@@ -16,21 +16,20 @@
 //******************************************************************************
 
 #if _MODULE
-  #define ON 1     // Включено
-  #define OFF 0    // Выключено
-  #define WIND 0   // Соответствие направлению для ветра
-  #define TARGET 1 // Соответствие направлению для цели
-  #define SIZE 0   // Соответствие размеру цели в милах
-  #define RANGE 1  // Соответствие дальности до цели
+#define ON 1     // Включено
+#define OFF 0    // Выключено
+#define WIND 0   // Соответствие направлению для ветра
+#define TARGET 1 // Соответствие направлению для цели
+#define SIZE 0   // Соответствие размеру цели в милах
+#define RANGE 1  // Соответствие дальности до цели
 #endif
-
 
 //******************************************************************************
 //  Определения макросов
 //******************************************************************************
 
 #if _MODULE
-//макрос вывода данных в 'Serial' порт
+// макрос вывода данных в 'Serial' порт
 #define _WRITE_TO_SERIAL(text, val) \
   {                                 \
     SerialUSB.print(text);          \
@@ -56,32 +55,32 @@ extern float correcVert_ml;
 extern float correcHoriz_ml;
 
 //<-- значения для расчета БК
-extern float range;       //Key дальность 360
-extern float dirWind;   //Key ветр направление 8
-extern float spWind;    //Key ветр скорость 2
-extern float dirTarget; //Key цель направление 10
-extern int spTarget;    //Key цель скорость 4
-extern float mlTarget;  //Key цель в милах 5.0
-extern int twist;       //Rifle твист 320
-extern int muzzleV;     //Rifle начальная скорость пули 803
-extern int rangeZero;   //Rifle нуль пристрелки 100
-extern int scopH;       //Rifle высота установки опт. прицела 46
-extern int sizeTarget;  //Scope цель размер 180
-extern float scopClick; //Scope цена клика опт. прицела
-extern float caliber;   //Bullet калибр
-extern float bc1;       //Bullet БК1 0.44
-extern float bulWeight; //Bullet вес пули 11.34
-extern float bulLength; //Bullet длина пули 32.54
+extern float range;     // Key дальность 360
+extern float dirWind;   // Key ветр направление 8
+extern float spWind;    // Key ветр скорость 2
+extern float dirTarget; // Key цель направление 10
+extern int spTarget;    // Key цель скорость 4
+extern float mlTarget;  // Key цель в милах 5.0
+extern int twist;       // Rifle твист 320
+extern int muzzleV;     // Rifle начальная скорость пули 803
+extern int rangeZero;   // Rifle нуль пристрелки 100
+extern int scopH;       // Rifle высота установки опт. прицела 46
+extern int sizeTarget;  // Scope цель размер 180
+extern float scopClick; // Scope цена клика опт. прицела
+extern float caliber;   // Bullet калибр
+extern float bc1;       // Bullet БК1 0.44
+extern float bulWeight; // Bullet вес пули 11.34
+extern float bulLength; // Bullet длина пули 32.54
 
 //<-- значения для PRS вручную
-extern int temperatureManC;  //вручную температура (С˚)
-extern int pressureManMmHg;  //вручную давление (mmHg)
-extern int altitudeManMeter; //вручную высота (m)
+extern int temperatureManC;  // вручную температура (С˚)
+extern int pressureManMmHg;  // вручную давление (mmHg)
+extern int altitudeManMeter; // вручную высота (m)
 
 //<-- значения для PRS сенсер
-extern float temperatureSensC;   //сенсер температура (С˚)
-extern float pressureSensMmHg;   //сенсер давление (mmHg)
-extern float altitudeSensMeters; //сенсер ввысота (m)
+extern float temperatureSensC;   // сенсер температура (С˚)
+extern float pressureSensMmHg;   // сенсер давление (mmHg)
+extern float altitudeSensMeters; // сенсер ввысота (m)
 
 //<-- значение для IMU
 extern int targetAngle;       //(˚), сенсер, умц вверх/вниз
@@ -116,7 +115,7 @@ Menu SetImu;
 void screenKey();
 void screenSetup();
 void messagelnTrm(const char *str);
-void screenEnvirn(); //Environment 
+void screenEnvirn(); // Environment
 void screenRifle();
 void screenBullet();
 void screenMotion();
@@ -127,7 +126,8 @@ void screenSetImu();
 // Локальные переменные
 //******************************************************************************
 
-static enum screen { //<-- флаги управления отображением экрана
+static enum screen
+{ //<-- флаги управления отображением экрана
   scrKey = 0,
   scrSetup = 1,
   scrEnvirn = 2,
@@ -160,12 +160,12 @@ void setupTrm()
   Trm.beginTrm();
   Trm.printlnStrTrm("Device initialization");
   Trm.printlnStrTrm("---------------------");
-  Trm.messagelnTrm ("+ SSD1306 initialized", DELAY_MESSAGE);
+  Trm.messagelnTrm("+ SSD1306 initialized", DELAY_MESSAGE);
 }
 
 void messagelnTrm(const char *str)
 {
-  Trm.messagelnTrm(str,DELAY_MESSAGE);
+  Trm.messagelnTrm(str, DELAY_MESSAGE);
 }
 
 void screenInfoBc()
@@ -178,47 +178,92 @@ void screenInfoBc()
   Trm.printlnStrTrm("Calibration MPU");
   Trm.printlnStrTrm("No saving to flash");
   Trm.printlnStrTrm("No sleep");
-  //Пауза перед выводом результата калибровки
-  //while (digitalRead(pinBc));
+  // Пауза перед выводом результата калибровки
+  // while (digitalRead(pinBc));
   delay_ms(DELAY_MESSAGE);
 }
 
 void outputDisplay()
 {
-  if (digitalRead(pSetup) == 0){selectScreen = scrSetup;}
-  if (digitalRead(pBc) == 0){selectScreen = calculBC;}
+  static int prevScreen = -1;
+
+  if (digitalRead(pSetup) == 0)
+  {
+    selectScreen = scrSetup;
+  }
+  if (digitalRead(pBc) == 0)
+  {
+    selectScreen = calculBC;
+  }
+
+  // При смене экрана сбросить флаги ввода у нового меню, чтобы не срабатывало
+  // авто-нажатие Use/Down/Up/Decr/Incr от кнопки, которая ещё удерживается
+  // после перехода (см. баг №1 в README_BUGS).
+  if (selectScreen != prevScreen)
+  {
+    switch (selectScreen)
+    {
+    case scrKey:
+      Key.resetInput();
+      break;
+    case scrSetup:
+      Setup.resetInput();
+      break;
+    case scrEnvirn:
+      Envirn.resetInput();
+      break;
+    case scrScope:
+      Scope.resetInput();
+      break;
+    case scrRifle:
+      Rifle.resetInput();
+      break;
+    case scrBullet:
+      Bullet.resetInput();
+      break;
+    case scrMotion:
+      Motion.resetInput();
+      break;
+    case scrSetImu:
+      SetImu.resetInput();
+      break;
+    default:
+      break; // calculBC — Menu не используется
+    }
+    prevScreen = selectScreen;
+  }
 
   switch (selectScreen)
   {
-    case scrKey:
-      screenKey();
-      break;
-    case scrSetup:
-      screenSetup();
-      break;
-    case scrEnvirn:
-      screenEnvirn();
-      break;
-    case scrScope:
-      screenScope();
-      break;
-    case scrRifle:
-      screenRifle();
-      break;
-    case scrBullet:
-      screenBullet();
-      break;
-    case scrMotion:
-      screenMotion();
-      break;
-    case calculBC:
-      calculBc();
-      selectScreen = scrKey;
-      break;
-    case scrSetImu:
-      screenSetImu();
-      break;
-    default:
+  case scrKey:
+    screenKey();
+    break;
+  case scrSetup:
+    screenSetup();
+    break;
+  case scrEnvirn:
+    screenEnvirn();
+    break;
+  case scrScope:
+    screenScope();
+    break;
+  case scrRifle:
+    screenRifle();
+    break;
+  case scrBullet:
+    screenBullet();
+    break;
+  case scrMotion:
+    screenMotion();
+    break;
+  case calculBC:
+    calculBc();
+    selectScreen = scrKey;
+    break;
+  case scrSetImu:
+    screenSetImu();
+    break;
+  default:
     screenKey();
     break;
   }
@@ -227,7 +272,7 @@ void outputDisplay()
 void screenKey()
 {
   /*------------------------------------------------------------------------------------------------*
-    | Переменные для экрана Key:               |    c датчиков   |       вручную         |          | 
+    | Переменные для экрана Key:               |    c датчиков   |       вручную         |          |
     -------------------------------------------------------------------------------------------------
     |  0  | Крен винтовки............| шкала   |  int tiltGun    |           -           | шкала    | ограничение tiltCritic
     -------------------------------------------------------------------------------------------------
@@ -248,18 +293,17 @@ void screenKey()
 
   Key.beginMenu();
   button controlKey = {
-    .Use = 1,
-    .Up = 1,
-    .Down = 1,
-    .Decr = 1,
-    .Incr = 1
-    };
+      .Use = 1,
+      .Up = 1,
+      .Down = 1,
+      .Decr = 1,
+      .Incr = 1};
   Key.controlButon(&controlKey);
-  int lineUse = Key.updateLineUse(&controlKey); //возвращает номер линии на которой произошло нажатие 'USE' по умолчания lineUse==0
+  int lineUse = Key.updateLineUse(&controlKey); // возвращает номер линии на которой произошло нажатие 'USE' по умолчания lineUse==0
   int linesKey[] = {3, 4, 6, 7};
 
   static float scrCorrecVert, scrCorrecHoriz, mlTargetMin, moaTargetMin, moaTarget = 36.0;
-  
+
   // Mil/Moa
   switch (scopMilMoa)
   {
@@ -275,23 +319,23 @@ void screenKey()
     break;
   }
   // Батарея и отображение её заряда через 'batteryCharge'
-  Key.lineSens(bat15x7_z0_bits,49,15,7,0);
+  Key.lineSens(bat15x7_z0_bits, 49, 15, 7, 0);
   Key.fillRect(51, 2, batteryCharge, 3);
 
   Key.hFrame = 16;
-  Key.yLineShift = 10; //сдвиг по оси Y
+  Key.yLineShift = 10; // сдвиг по оси Y
   // Линия 0
   switch (onOffIMU)
   {
-  case OFF:                                    //IMU Off
-    Key.activeLines(&controlKey, linesKey, 3); //активных линий меню из указанных в 'linesKey' четыре -> 3,4,6,7
+  case OFF:                                    // IMU Off
+    Key.activeLines(&controlKey, linesKey, 3); // активных линий меню из указанных в 'linesKey' четыре -> 3,4,6,7
     // Линия 7
     Key.lineBitmapFrame(umc_bits, 7), Key.lineBitmap(gr_bits, 18, 7);
     targetAngleManual = Key.lineChangeInt(&controlKey, targetAngleManual, 1, -60, 60, 7);
     break;
-  case ON:                                     //IMU On
-    Key.activeLines(&controlKey, linesKey, 2); //активных линий меню из указанных в 'linesKey' три -> 3,4,6
-    Key.lineTiltBar(tiltGun, tiltCritic, 0);   //высота 8 пикселов
+  case ON:                                     // IMU On
+    Key.activeLines(&controlKey, linesKey, 2); // активных линий меню из указанных в 'linesKey' три -> 3,4,6
+    Key.lineTiltBar(tiltGun, tiltCritic, 0);   // высота 8 пикселов
     Key.lineBitmapFrame(umc_bits, 7), Key.lineBitmap(gr_bits, 18, 7), Key.lineInt(targetAngle, 7);
     break;
   }
@@ -299,10 +343,10 @@ void screenKey()
   // если scrCorrecVert == 0.00, то может скакать по горизонтали, плохо работает выравнивание, если в младшем разряде число, то ок!
   // нули при moa = 36.00 и Ts = 100
   Key.dottedFrame(2, 1);
-  Key.lineFloat(scrCorrecVert/scopClick, 1);
-  Key.lineFloat(scrCorrecHoriz/scopClick, 2);
+  Key.lineFloat(scrCorrecVert / scopClick, 1);
+  Key.lineFloat(scrCorrecHoriz / scopClick, 2);
 
-  #if 0 // для использования с вкл/выкл в меню кликов
+#if 0 // для использования с вкл/выкл в меню кликов
     switch (scopClickOnOff)
     {
     case OFF: //scopClick Off
@@ -320,20 +364,20 @@ void screenKey()
       Key.lineFloat(scrCorrecHoriz / scopClick, 2);
       break;
     }
-  #endif
+#endif
   // Линия 3
 
-  if (lineUse == 3) //по нажатию 'Use' перключения ввода данных для дальность/размер
-  { 
+  if (lineUse == 3) // по нажатию 'Use' перключения ввода данных для дальность/размер
+  {
     demoRangeSize = !demoRangeSize;
   }
   switch (demoRangeSize)
   {
   case SIZE:
     Key.lineBitmapFrame(scop13x13_6_bits, 3);
-    if(scopMilMoa == 1)
+    if (scopMilMoa == 1)
     {
-      mlTargetMin = float(sizeTarget) / 100; //минимальный размера цели в тыс. (для ограничения расчета дальности)
+      mlTargetMin = float(sizeTarget) / 100; // минимальный размера цели в тыс. (для ограничения расчета дальности)
       mlTarget = Key.lineChangeFloat(&controlKey, mlTarget, 0.01, mlTargetMin, 10.00, 3);
       range = (sizeTarget * 10) / mlTarget;
     }
@@ -341,7 +385,7 @@ void screenKey()
     {
       moaTargetMin = float(sizeTarget) / 27.78;
       moaTarget = Key.lineChangeFloat(&controlKey, moaTarget, 0.05, moaTargetMin, 36.00, 3);
-      range = (sizeTarget * 36) / moaTarget; //дистанция(м) = (размер_цели(см) * 36) / размер_цели(moa)
+      range = (sizeTarget * 36) / moaTarget; // дистанция(м) = (размер_цели(см) * 36) / размер_цели(moa)
     }
     break;
   case RANGE:
@@ -351,20 +395,20 @@ void screenKey()
   }
 
   // Линия 4,5,6
-  if (lineUse == 4) //по нажатию 'Use' перключения ввода данных для ветер/цель
-  { 
+  if (lineUse == 4) // по нажатию 'Use' перключения ввода данных для ветер/цель
+  {
     demoWindTarget = !demoWindTarget;
   }
   switch (demoWindTarget)
   {
   case WIND:
     Key.dottedFrame(3, 4);
-    dirWind = Key.lineClock(&controlKey, wind_bits, dirWind, WIND, 4); //ветер с направления
+    dirWind = Key.lineClock(&controlKey, wind_bits, dirWind, WIND, 4); // ветер с направления
     Key.lineCharFrame("ms", 6), spWind = Key.lineChangeInt(&controlKey, spWind, 1, 0, 30, 6);
     break;
   case TARGET:
     Key.dottedFrame(3, 4);
-    dirTarget = Key.lineClock(&controlKey, target_bits, dirTarget, TARGET, 4); //цель на направления
+    dirTarget = Key.lineClock(&controlKey, target_bits, dirTarget, TARGET, 4); // цель на направления
     Key.lineCharFrame("ms", 6), spTarget = Key.lineChangeInt(&controlKey, spTarget, 1, 0, 30, 6);
     break;
   }
@@ -387,57 +431,83 @@ void screenSetup()
     *------------------------------------------------------------------------*/
   Setup.beginMenu();
   button controlSetup = {
-    .Use = 1,
-    .Up = 1,
-    .Down = 1,
-    .Decr = 1,
-    .Incr = 1
-    };
+      .Use = 1,
+      .Up = 1,
+      .Down = 1,
+      .Decr = 1,
+      .Incr = 1};
   Setup.controlButon(&controlSetup);
   int lineUse = Setup.updateLineUse(&controlSetup);
   int linesSetup[] = {2, 3, 4, 5, 6};
-  Setup.yLineShift = 0; //отмена сдвига по оси Y
+  Setup.yLineShift = 0; // отмена сдвига по оси Y
   // Линия 1
   Setup.lineTitle("SETUP", 1);
-  Setup.yLineShift = 3; //зазор - сдвиг по оси Y
+  Setup.yLineShift = 3; // зазор - сдвиг по оси Y
   switch (readsIMU)
   {
-  case OFF: //MPU не читается
+  case OFF: // MPU не читается
     Setup.activeLines(&controlSetup, linesSetup, 3);
     // Линия 2
     Setup.lineCharFrame("Envirn", 2);
-    if (lineUse == 2){selectScreen = scrEnvirn;} //перход в 'screenEnvirn'
+    if (lineUse == 2)
+    {
+      selectScreen = scrEnvirn;
+    } // перход в 'screenEnvirn'
     // Линия 3
     Setup.lineCharFrame("Scope", 3);
-    if (lineUse == 3){selectScreen = scrScope;} //перход в 'screenScope'
+    if (lineUse == 3)
+    {
+      selectScreen = scrScope;
+    } // перход в 'screenScope'
     // Линия 4
     Setup.lineCharFrame("Bullet", 4);
-    if (lineUse == 4){selectScreen = scrBullet;} //перход в 'screenBullet'
+    if (lineUse == 4)
+    {
+      selectScreen = scrBullet;
+    } // перход в 'screenBullet'
     // Линия 5
     Setup.lineCharFrame("Rifle", 5);
-    if (lineUse == 5){selectScreen = scrRifle;} //перход в 'screenRifle'
+    if (lineUse == 5)
+    {
+      selectScreen = scrRifle;
+    } // перход в 'screenRifle'
     break;
-  case ON: //MPU читается
+  case ON: // MPU читается
     Setup.activeLines(&controlSetup, linesSetup, 4);
     // Линия 2
     Setup.lineCharFrame("Motion", 2);
-    if (lineUse == 2){selectScreen = scrMotion;} //перход в 'screenMotion'
+    if (lineUse == 2)
+    {
+      selectScreen = scrMotion;
+    } // перход в 'screenMotion'
     // Линия 3
     Setup.lineCharFrame("Envirn", 3);
-    if (lineUse == 3){selectScreen = scrEnvirn;} //перход в 'screenEnvirn'
+    if (lineUse == 3)
+    {
+      selectScreen = scrEnvirn;
+    } // перход в 'screenEnvirn'
     // Линия 4
     Setup.lineCharFrame("Scope", 4);
-    if (lineUse == 4) {selectScreen = scrScope;} //перход в 'screenScope'
+    if (lineUse == 4)
+    {
+      selectScreen = scrScope;
+    } // перход в 'screenScope'
     // Линия 5
     Setup.lineCharFrame("Bullet", 5);
-    if (lineUse == 5){selectScreen = scrBullet;} //перход в 'screenBullet'
+    if (lineUse == 5)
+    {
+      selectScreen = scrBullet;
+    } // перход в 'screenBullet'
     // Линия 6
     Setup.lineCharFrame("Rifle", 6);
-    if (lineUse == 6){selectScreen = scrRifle;} //перход в 'screenRifle'
+    if (lineUse == 6)
+    {
+      selectScreen = scrRifle;
+    } // перход в 'screenRifle'
     break;
   }
   // Линия 7
-  //Setup.lineCharFrame(" -", 7);//резерв для возможного параметра, добвать 7 в linesSetup[] и +1 в activeLines
+  // Setup.lineCharFrame(" -", 7);//резерв для возможного параметра, добвать 7 в linesSetup[] и +1 в activeLines
   Setup.runMenu();
   //_WRITE_TO_SERIAL("Линия  выбранная: ",line);
   //_WRITE_TO_SERIAL("Линия с нажатием: ",lineUse);
@@ -458,17 +528,16 @@ void screenMotion()
     *--------------------------------------------------------------------------------------------*/
   Motion.beginMenu();
   button controlMotion = {
-    .Use = 1,
-    .Up = 1,
-    .Down = 1,
-    .Decr = 1,
-    .Incr = 1
-    };
+      .Use = 1,
+      .Up = 1,
+      .Down = 1,
+      .Decr = 1,
+      .Incr = 1};
   Motion.controlButon(&controlMotion);
   static int lineWork;
   int lineUse = Motion.updateLineUse(&controlMotion);
   int linesMotion[] = {2, 3, 4, 7};
-  Motion.yLineShift = 0; //отмена сдвига по оси Y
+  Motion.yLineShift = 0; // отмена сдвига по оси Y
   // Линия 1
   Motion.lineTitle("Motion", 1);
   Motion.dottedFrame(2, 1);
@@ -476,45 +545,48 @@ void screenMotion()
   onOffIMU = Motion.lineState(&controlMotion, onOffIMU, 2);
   switch (onOffIMU)
   {
-  case OFF: //IMU Off
+  case OFF: // IMU Off
     Motion.activeLines(&controlMotion, linesMotion, 0);
     Motion.lineCharFrame("disable", 2);
-  break;
-  case ON: //IMU On
+    break;
+  case ON: // IMU On
     lineWork = Motion.activeLines(&controlMotion, linesMotion, 3);
     Motion.lineCharFrame("enable", 2);
     // Линия 2
-    //Motion.yLineShift = 3;
+    // Motion.yLineShift = 3;
     Motion.lineCharFrame("Tilt", 3);
     Motion.lineBitmap(gr_bits, 30, 3);
-    tiltCritic = Motion.lineChangeInt(&controlMotion, tiltCritic, 1, 1, 5, 3);    // Линия 3
+    tiltCritic = Motion.lineChangeInt(&controlMotion, tiltCritic, 1, 1, 5, 3); // Линия 3
     // Линия 4,5,6
-    //Motion.yLineShift = 6;
+    // Motion.yLineShift = 6;
     Motion.dottedFrame(3, 4);
     Motion.lineChar("Calibr", 4);
-    if(lineWork == 4)
+    if (lineWork == 4)
     {
       Motion.lineFrame(3, 4);
     }
-    if(lineUse == 4)
+    if (lineUse == 4)
     {
       callbackCalibrateImu();
-      //controlMotion.Up = 0;
-      //Motion.selectLine = 2; // Перейти на линию выше, чтоб при входе в Motion из Setup по Use не включалась калибровка
+      // controlMotion.Up = 0;
+      // Motion.selectLine = 2; // Перейти на линию выше, чтоб при входе в Motion из Setup по Use не включалась калибровка
     }
     else
     {
       Motion.lineBitmap(roll_bits, 3, 5);
       Motion.lineBitmap(gr_bits, 18, 5);
-      Motion.lineInt(tiltGun, 5); //вокруг X (крен) 'roll (Y,Z)', завал влево/вправо
+      Motion.lineInt(tiltGun, 5); // вокруг X (крен) 'roll (Y,Z)', завал влево/вправо
       Motion.lineBitmap(umc_bits, 3, 6);
       Motion.lineBitmap(gr_bits, 18, 6);
-      Motion.lineInt(targetAngle, 6); //вокруг Y (тангаж) 'pitch (X,Z)', умц вверх/вниз
+      Motion.lineInt(targetAngle, 6); // вокруг Y (тангаж) 'pitch (X,Z)', умц вверх/вниз
     }
 
     Motion.lineCharFrame("SetIMU", 7);
-    if (lineUse == 7){selectScreen = scrSetImu;} //перход в 'scrSetImu'
-  break;
+    if (lineUse == 7)
+    {
+      selectScreen = scrSetImu;
+    } // перход в 'scrSetImu'
+    break;
   }
 
   Motion.runMenu();
@@ -523,7 +595,7 @@ void screenMotion()
 }
 
 void screenSetImu()
-{ 
+{
   /*-----------------------------------------------------------------*
   |  Переменные для экрана 'SetIMU':                                 |
   --------------------------------------------------------------------
@@ -559,17 +631,16 @@ void screenSetImu()
   static int16_t gyManual = -22;
   static int16_t gzManual = -23;
   button controlSetImu = {
-    .Use = 1,
-    .Up = 1,
-    .Down = 1,
-    .Decr = 1,
-    .Incr = 1
-    };
+      .Use = 1,
+      .Up = 1,
+      .Down = 1,
+      .Decr = 1,
+      .Incr = 1};
   SetImu.controlButon(&controlSetImu);
-  //SetImu.updateLineUse(&controlSetImu);// Закоментировал, так как от Use не применяю
-  int linesSetImu[] = {2, 3, 4, 5, 6 ,7};
+  // SetImu.updateLineUse(&controlSetImu);// Закоментировал, так как от Use не применяю
+  int linesSetImu[] = {2, 3, 4, 5, 6, 7};
   SetImu.activeLines(&controlSetImu, linesSetImu, 5);
-  SetImu.yLineShift = 0; //отмена сдвига по оси Y
+  SetImu.yLineShift = 0; // отмена сдвига по оси Y
   int lineUse = SetImu.updateLineUse(&controlSetImu);
   if (lineUse == 7)
   {
@@ -604,19 +675,19 @@ void screenSetImu()
   mpu.setGyroOffsetZ(gzManual);
   SetImu.runMenu();
 
-  #ifdef _SERIAL_SCREEN_SET_IMU
-    _WRITE_TO_SERIAL("*===============================================*", );
-    _WRITE_TO_SERIAL("| Смещения MPU6050 ", );
-    _WRITE_TO_SERIAL("*===============================================*", );
-    _WRITE_TO_SERIAL("| AccelOffsetX: ", mpu.getAccelOffsetX());
-    _WRITE_TO_SERIAL("|      OffsetY: ", mpu.getAccelOffsetY());
-    _WRITE_TO_SERIAL("|      OffsetZ: ", mpu.getAccelOffsetZ());
-    _WRITE_TO_SERIAL("|................................................", );
-    _WRITE_TO_SERIAL("|  GyroOffsetX: ", mpu.getGyroOffsetX());
-    _WRITE_TO_SERIAL("|      OffsetY: ", mpu.getGyroOffsetY());
-    _WRITE_TO_SERIAL("|      OffsetZ: ", mpu.getGyroOffsetZ());
-    _WRITE_TO_SERIAL("*===============================================*", );
-  #endif
+#ifdef _SERIAL_SCREEN_SET_IMU
+  _WRITE_TO_SERIAL("*===============================================*", );
+  _WRITE_TO_SERIAL("| Смещения MPU6050 ", );
+  _WRITE_TO_SERIAL("*===============================================*", );
+  _WRITE_TO_SERIAL("| AccelOffsetX: ", mpu.getAccelOffsetX());
+  _WRITE_TO_SERIAL("|      OffsetY: ", mpu.getAccelOffsetY());
+  _WRITE_TO_SERIAL("|      OffsetZ: ", mpu.getAccelOffsetZ());
+  _WRITE_TO_SERIAL("|................................................", );
+  _WRITE_TO_SERIAL("|  GyroOffsetX: ", mpu.getGyroOffsetX());
+  _WRITE_TO_SERIAL("|      OffsetY: ", mpu.getGyroOffsetY());
+  _WRITE_TO_SERIAL("|      OffsetZ: ", mpu.getGyroOffsetZ());
+  _WRITE_TO_SERIAL("*===============================================*", );
+#endif
 }
 
 void screenRifle()
@@ -631,16 +702,15 @@ void screenRifle()
     *--------------------------------------------------------------------------*/
   Rifle.beginMenu();
   button controlRifle = {
-    .Use = 1,
-    .Up = 1,
-    .Down = 1,
-    .Decr = 1,
-    .Incr = 1
-    };
+      .Use = 1,
+      .Up = 1,
+      .Down = 1,
+      .Decr = 1,
+      .Incr = 1};
   Rifle.controlButon(&controlRifle);
   int linesRifle[] = {2, 3, 4};
   Rifle.activeLines(&controlRifle, linesRifle, 2);
-  Rifle.yLineShift = 0; //отмена сдвига по оси Y
+  Rifle.yLineShift = 0; // отмена сдвига по оси Y
   // Линия 1
   Rifle.lineTitle("Rifle", 1);
   Rifle.yLineShift = 3;
@@ -676,10 +746,10 @@ void screenBullet()
       .Decr = 1,
       .Incr = 1};
   Bullet.controlButon(&controlBullet);
-  //Bullet.updateLineUse(&controlBullet);//// Закоментировал, так как от Use ничего не зависит
+  // Bullet.updateLineUse(&controlBullet);//// Закоментировал, так как от Use ничего не зависит
   int linesBullet[] = {2, 3, 4, 5};
   Bullet.activeLines(&controlBullet, linesBullet, 3);
-  Bullet.yLineShift = 0; //отмена сдвига по оси Y
+  Bullet.yLineShift = 0; // отмена сдвига по оси Y
   // Линия 1
   Bullet.lineTitle("Bullet", 1);
   Bullet.yLineShift = 3;
@@ -710,26 +780,25 @@ void screenScope()
     | 2 | Размер цели ...............................| TS 180   | int sizeTarget      | (sm) |
     | 3 | Scope height (высота уст. прицела).........| Sh 70    | int scopH           | (mm) |
     | 4 | Reticle Type MA/MIL (тип сетки)............|Rtc MA/MIL| byte scopMilMoa     |      |
-    | 5 | Click adjustments (цена деление прицела)...| Ck 0.01  | float scopClick     | (ml) | 
+    | 5 | Click adjustments (цена деление прицела)...| Ck 0.01  | float scopClick     | (ml) |
     *----------------------------------------------------------------------------------------*/
   Scope.beginMenu();
   static button controlScope = {
-    .Use = 1,
-    .Up = 1,
-    .Down = 1,
-    .Decr = 1,
-    .Incr = 1
-    };
+      .Use = 1,
+      .Up = 1,
+      .Down = 1,
+      .Decr = 1,
+      .Incr = 1};
   Scope.controlButon(&controlScope);
   int linesScope[] = {2, 3, 4, 5};
   Scope.activeLines(&controlScope, linesScope, 3);
-  Scope.yLineShift = 0; //отмена сдвига по оси Y
+  Scope.yLineShift = 0; // отмена сдвига по оси Y
   // Линия 1
   Scope.lineTitle("Scope", 1);
   Scope.yLineShift = 3;
   // Линия 2
   Scope.lineCharFrame("Ts", 2);
-  sizeTarget = Scope.lineChangeInt(&controlScope, sizeTarget, 5, 10, 600, 2); //Target Size размер цели в см.
+  sizeTarget = Scope.lineChangeInt(&controlScope, sizeTarget, 5, 10, 600, 2); // Target Size размер цели в см.
   // Линия 3
   Scope.lineCharFrame("Hgh", 3);
   scopH = Scope.lineChangeInt(&controlScope, scopH, 1, 10, 100, 3);
@@ -737,18 +806,18 @@ void screenScope()
   scopMilMoa = Scope.lineState(&controlScope, scopMilMoa, 4);
   switch (scopMilMoa)
   {
-    case 0:
-      Scope.lineCharFrame("Rtc MA", 4);//Scale
-      break;
-    case 1:
-      Scope.lineCharFrame("Rtc MIL", 4);
-      break;
-  }  
+  case 0:
+    Scope.lineCharFrame("Rtc MA", 4); // Scale
+    break;
+  case 1:
+    Scope.lineCharFrame("Rtc MIL", 4);
+    break;
+  }
   // Линия 5
   Scope.lineCharFrame("Ck", 5);
-  scopClick = Scope.lineChangeFloat(&controlScope, scopClick, 0.05, 0.05, 1.0, 5); //деление прицела 'click adjustments'
+  scopClick = Scope.lineChangeFloat(&controlScope, scopClick, 0.05, 0.05, 1.0, 5); // деление прицела 'click adjustments'
 
-  #if 0
+#if 0
     // Линия 4
     //Scope.yLineShift = 6;
     static int lineWork;
@@ -786,7 +855,7 @@ void screenScope()
       scopClick = Scope.lineChangeFloat(&controlScope, scopClick, 0.05, 0.05, 0.25, 7); //деление прицела 'click adjustments'
       break;
     }
-  #endif
+#endif
 
   Scope.runMenu();
 }
@@ -794,7 +863,7 @@ void screenScope()
 void screenEnvirn()
 {
   /*-------------------------------------------------------------------------------------------------*
-    | Переменные для экрана Senser:         |       c датчиков         |        вручную       |        | 
+    | Переменные для экрана Senser:         |       c датчиков         |        вручную       |        |
     ----------------------------------------------------------------------------------------------------
     | 1 | "Envirn".....................................................................................|
     | 2 | Tемпература..............| С˚ 15  | float temperatureSensC   | int temperatureManC  | (С˚)   |
@@ -803,12 +872,11 @@ void screenEnvirn()
     *-------------------------------------------------------------------------------------------------*/
   Envirn.beginMenu();
   button controlEnvirn = {
-    .Use = 1,
-    .Up = 1,
-    .Down = 1,
-    .Decr = 1,
-    .Incr = 1
-    };
+      .Use = 1,
+      .Up = 1,
+      .Down = 1,
+      .Decr = 1,
+      .Incr = 1};
   Envirn.controlButon(&controlEnvirn);
   int linesEnvirn[] = {2, 3, 4, 5};
   Envirn.lineTitle("Envirn", 1);
@@ -818,7 +886,7 @@ void screenEnvirn()
     onOffPRS = Envirn.lineState(&controlEnvirn, onOffPRS, 2);
     switch (onOffPRS)
     {
-    case OFF: //BMP Off и ' = 0' BMP не читается
+    case OFF: // BMP Off и ' = 0' BMP не читается
       Envirn.activeLines(&controlEnvirn, linesEnvirn, 3);
       Envirn.lineCharFrame("disable", 2);
       Envirn.lineCharFrame("C", 3);
@@ -829,7 +897,7 @@ void screenEnvirn()
       Envirn.lineCharFrame("Al", 5);
       altitudeManMeter = Envirn.lineChangeInt(&controlEnvirn, altitudeManMeter, 1, 0, 3000, 5);
       break;
-    case ON: //BMP On и ' = 1' BMP читается
+    case ON: // BMP On и ' = 1' BMP читается
       Envirn.activeLines(&controlEnvirn, linesEnvirn, 0);
       Envirn.lineCharFrame("enable", 2);
       Envirn.lineChar("C", 3);
