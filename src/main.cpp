@@ -19,64 +19,61 @@
 //******************************************************************************
 
 //<-- флаг активности
-byte batteryCharge = 5;  // Зарадяка батереи от 0 до 10 (0% до 100%)
+byte batteryCharge = 5; // Зарадяка батереи от 0 до 10 (0% до 100%)
 
-byte readsIMU = 1;  //' = 1' MPU читается, ' = 0' MPU не читается
-byte readsPRS = 1;  //' = 1' PRS читается, ' = 0' PRS не читается
+byte readsIMU = 1; //' = 1' MPU читается, ' = 0' MPU не читается
+byte readsPRS = 1; //' = 1' PRS читается, ' = 0' PRS не читается
 
-byte onOffPRS = 1;  //' = 1' PRS  сенсер вкл., ' = 0' PRS сенсер выкл.
-byte onOffIMU = 1;  //' = 1' сенсер вкл., ' = 0' сенсер выкл.
+byte onOffPRS = 1; //' = 1' PRS  сенсер вкл., ' = 0' PRS сенсер выкл.
+byte onOffIMU = 1; //' = 1' сенсер вкл., ' = 0' сенсер выкл.
 
-byte scopMilMoa = 1;  //' = 1' вкл. расчет в MiL, ' = 0' выкл. расчет в MOA
-byte scopClickOnOff =
-    0;  //' = 1' вкл. расчет кликов, ' = 0' выкл. расчет кликов
-byte demoWindTarget = 0;  //'demoWindTarget = 0' показ данных для ветера,
-                          //'demoWindTarget = 1' показ данных для цели
-byte demoRangeSize = 0;  //'demoRangeSize = 0' показ данных для цели в милах,
-                         //'demoRangeSize = 1' показ данных для дальности,
+byte scopMilMoa = 1;     //' = 1' вкл. расчет в MiL, ' = 0' выкл. расчет в MOA
+byte scopClickOnOff = 0; //' = 1' вкл. расчет кликов, ' = 0' выкл. расчет кликов
+byte demoWindTarget = 0; //'demoWindTarget = 0' показ данных для ветера, 'demoWindTarget = 1' показ данных для цели
+byte demoRangeSize = 0;  //'demoRangeSize = 0' показ  цели (высотой sizeTarget) в ml/moa на дальности при 'demoRangeSize = 1' и показ  дальности в метрах
 
 //<-- значения полученные расчетом БК
 float correcVert_ml = 0.0;
 float correcHoriz_ml = 0.0;
 
 //<-- значения для расчета БК
-float range = 360;     // Key дальность 360
-float dirWind = 8;     // Key ветр направление 8
-float spWind = 2;      // Key ветр скорость 2
-float dirTarget = 10;  // Key цель направление 10
-int spTarget = 4;      // Key цель скорость 4
-float mlTarget = 5.0;  // Key цель в милах 5.0
-int twist = 320;       // Rifle твист 320
-int muzzleV = 803;     // Rifle начальная скорость пули 803
-int rangeZero = 100;   // Rifle нуль пристрелки 100
-int scopH = 46;  // Rifle высота установки опт. прицела 46
-int sizeTarget = 100;     // Scope цель размер 180
-float scopClick = 1;      // Scope цена клика опт. прицела
-float caliber = 7.82;     // Bullet калибр
-float bc1 = 0.49;         // Bullet БК1 0.44
-float bulWeight = 11.34;  // Bullet вес пули 11.34
-float bulLength = 32.54;  // Bullet длина пули 32.54
+float range = 360;       // Key дальность 360
+float dirWind = 8;       // Key ветр направление 8
+float spWind = 2;        // Key ветр скорость 2
+float dirTarget = 10;    // Key цель направление 10
+int spTarget = 4;        // Key цель скорость 4
+float mlTarget = 5.0;    // Key цель в милах 5.0
+int twist = 320;         // Rifle твист 320
+int muzzleV = 803;       // Rifle начальная скорость пули 803
+int rangeZero = 100;     // Rifle нуль пристрелки 100
+int scopH = 46;          // Rifle высота установки опт. прицела 46
+int sizeTarget = 100;    // Scope цель размер 100 см
+float scopClick = 1;     // Scope цена клика опт. прицела
+float caliber = 7.82;    // Bullet калибр
+float bc1 = 0.49;        // Bullet БК1 0.44
+float bulWeight = 11.34; // Bullet вес пули 11.34
+float bulLength = 32.54; // Bullet длина пули 32.54
 
 //<-- значения для PRS вручную
-int temperatureManC = 15;    //вручную температура (С˚)
-int pressureManMmHg = 750;   //вручную давление (mmHg)
-int altitudeManMeter = 112;  //вручную высота (m)
+int temperatureManC = 15;   // вручную температура (С˚)
+int pressureManMmHg = 750;  // вручную давление (mmHg)
+int altitudeManMeter = 112; // вручную высота (m)
 
 //<-- значения для PRS сенсер
-float temperatureSensC;       //сенсер температура (С˚)
-float temperatureSensF;       //сенсер температура (F˚)
-float pressureSensMmHg;       //сенсер давление (mmHg)
-float pressureSensMillibars;  //сенсер давление (millibars)
-float altitudeSensMeters;     //сенсер ввысота (m)
-float altitudeSensFeet;       //сенсер ввысота (feet)
+float temperatureSensC;      // сенсер температура (С˚)
+float temperatureSensF;      // сенсер температура (F˚)
+float pressureSensMmHg;      // сенсер давление (mmHg)
+float pressureSensMillibars; // сенсер давление (millibars)
+float altitudeSensMeters;    // сенсер ввысота (m)
+float altitudeSensFeet;      // сенсер ввысота (feet)
 
 //<-- значение для IMU
-double timerImu;  //значения времени
-double complPitch, complRoll;  //значение углов с комплементарного фильтра
-int targetAngle;     //(˚), сенсер, умц вверх/вниз
-int tiltGun;         //(˚), сенсер, крен влево/вправо
-int tiltCritic = 2;  //(˚) критичный крен винтовки
-int targetAngleManual = 0;  //(˚), вручную, умц
+double timerImu;              // значения времени
+double complPitch, complRoll; // значение углов с комплементарного фильтра
+int targetAngle;              //(˚), сенсер, умц вверх/вниз
+int tiltGun;                  //(˚), сенсер, крен влево/вправо
+int tiltCritic = 2;           //(˚) критичный крен винтовки
+int targetAngleManual = 0;    //(˚), вручную, умц
 
 //******************************************************************************
 //  Прототипы локальных функций и объектов
@@ -97,20 +94,21 @@ void callbacktaskTimeCritical();
 //******************************************************************************
 Task taskImuSenser(
     TASK_TIME_IMU, TASK_FOREVER,
-    &callbackImuSenser);  //опрос гиро и акселя и расчета значений углов - в
-                          //примере рекомендуют 10 мс
+    &callbackImuSenser); // опрос гиро и акселя и расчета значений углов - в
+                         // примере рекомендуют 10 мс
 Task taskOutputDisplay(
     TASK_TIME_DISPLAY, TASK_FOREVER,
-    &callbackOutputDisplay);  //вывода на дисплей c бесконечным повторением
+    &callbackOutputDisplay); // вывода на дисплей c бесконечным повторением
 Task taskBarometerSenser(
     TASK_TIME_PRS, TASK_FOREVER,
-    &callbackPressureSenser);  //обновления с барометра 2 раза в мин и
-                               //бесконечным повторением
+    &callbackPressureSenser); // обновления с барометра 2 раза в мин и
+                              // бесконечным повторением
 
-#ifdef _TIMECRITICAL  //не смещать вверх, не увидит задачи для анализа
+#ifdef _TIMECRITICAL // не смещать вверх, не увидит задачи для анализа
 Task taskTimeCritical(TASK_TIME_TIMECRITICAL, TASK_FOREVER,
-                      &callbacktaskTimeCritical);  //отслеживание задач
-void callbacktaskTimeCritical() {
+                      &callbacktaskTimeCritical); // отслеживание задач
+void callbacktaskTimeCritical()
+{
   _WRITE_TO_SERIAL("*===============================================*", );
   _WRITE_TO_SERIAL("| Отслеживанием временных интервалов задач", );
   _WRITE_TO_SERIAL("*===============================================*", );
@@ -134,47 +132,54 @@ void callbacktaskTimeCritical() {
                    taskBarometerSenser.getStartDelay());
   _WRITE_TO_SERIAL("*===============================================*", );
 }
-#endif  //_TIMECRITICAL
+#endif //_TIMECRITICAL
 
 //******************************************************************************
 //  'Callback' функции
 //******************************************************************************
 
 void callbackOutputDisplay() { outputDisplay(); }
-//выделить в отдельный калбек-доступности IMU/PRS, и ему назначить вкл/откл
-//задач по сканированию
-void callbackImuSenser() {
+// выделить в отдельный калбек-доступности IMU/PRS, и ему назначить вкл/откл
+// задач по сканированию
+void callbackImuSenser()
+{
   // double timer = micros();
-  if (mpu.fastRegister8(MPU6050_REG_WHO_AM_I) != 0x68)  // если не доступен
+  if (mpu.fastRegister8(MPU6050_REG_WHO_AM_I) != 0x68) // если не доступен
   {
     taskImuSenser.disable();
     onOffIMU = OFF;
-    //добавить флагImu отключения
+    // добавить флагImu отключения
     _WRITE_TO_SERIAL("Задача IMU отключена", );
-  } else {
-    //по флагImu отключения запустить задачу
-    //флагImu поднять
-    if (taskImuSenser.isFirstIteration()) {
+  }
+  else
+  {
+    // по флагImu отключения запустить задачу
+    // флагImu поднять
+    if (taskImuSenser.isFirstIteration())
+    {
       calculFirstImu();
 #ifdef _SERIAL_IMU_TIMER_FIRST
       _WRITE_TO_SERIAL_DBL(
           (double)(micros() - timer) / 1000, 3,
-          " <= (mlsec) taskImuSenser.isFirstIteration");  // 2.01
-#endif  //_SERIAL_IMU_TIMER_FIRST
+          " <= (mlsec) taskImuSenser.isFirstIteration"); // 2.01
+#endif                                                   //_SERIAL_IMU_TIMER_FIRST
     }
     calculImu();
 #ifdef _SERIAL_IMU_TIMER
     _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
-                         " <= (mlsec) callbackImuSenser");  // 3.03 - 3.05
-#endif                                                      //_SERIAL_IMU_TIMER
+                         " <= (mlsec) callbackImuSenser"); // 3.03 - 3.05
+#endif                                                     //_SERIAL_IMU_TIMER
   }
 }
 // А если не сделает, что запланированно и надо с false выходить???
-bool callbackCalibrateImu() {
-  if (taskImuSenser.disable()) {
+bool callbackCalibrateImu()
+{
+  if (taskImuSenser.disable())
+  {
     _WRITE_TO_SERIAL("Задача IMU отключена", );
   }
-  if (taskBarometerSenser.disable()) {
+  if (taskBarometerSenser.disable())
+  {
     _WRITE_TO_SERIAL("Задача PRS отключена", );
   }
 
@@ -182,37 +187,41 @@ bool callbackCalibrateImu() {
   calibrateOrImitat();
   // -> Калибровки или имитация
 
-  events.enableAll();  //Включает все задачи в цепочке, корректно, без
-                       //запаздывания
+  events.enableAll(); // Включает все задачи в цепочке, корректно, без
+                      // запаздывания
   _WRITE_TO_SERIAL("Задачи IMU включена", );
   _WRITE_TO_SERIAL("Задачи PRS включена", );
 
   return true;
 }
 
-void callbackPressureSenser() {
+void callbackPressureSenser()
+{
   // double timer = micros();
-  if (bmp.fastRegister8(BMP085_REG_CHIP_ID) != 0x55)  // если не доступен
+  if (bmp.fastRegister8(BMP085_REG_CHIP_ID) != 0x55) // если не доступен
   {
     taskBarometerSenser.disable();
     onOffPRS = OFF;
-    //добавить флагPRS отключения
+    // добавить флагPRS отключения
     _WRITE_TO_SERIAL("Задача PRS отключена", );
-  } else {
-    //по флагPRS отключения запустить задачу
-    //флагPRS поднять
-    if (taskBarometerSenser.isFirstIteration()) {
+  }
+  else
+  {
+    // по флагPRS отключения запустить задачу
+    // флагPRS поднять
+    if (taskBarometerSenser.isFirstIteration())
+    {
       firstPressureSenser();
 #ifdef _SERIAL_PR_TIMER_FIRST
       _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
-                           " <= (mlsec) firstPressureSenser");  // 0.52
-#endif  // _SERIAL_PR_TIMER_FIRST
+                           " <= (mlsec) firstPressureSenser"); // 0.52
+#endif                                                         // _SERIAL_PR_TIMER_FIRST
     }
     pressureSenser();
 #ifdef _SERIAL_PR_TIMER
     _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
-                         " <= (mlsec) pressureSenser");  // 26.00 - 28.00
-#endif                                                   // _SERIAL_PR_TIMER
+                         " <= (mlsec) pressureSenser"); // 26.00 - 28.00
+#endif                                                  // _SERIAL_PR_TIMER
   }
 }
 
@@ -220,7 +229,8 @@ void callbackPressureSenser() {
 //  Инициализация задач 'TaskScheduler'
 //******************************************************************************
 
-void TaskScheduler() {
+void TaskScheduler()
+{
   // Инициализируем
   events.init();
   events.addTask(taskImuSenser);
@@ -229,24 +239,27 @@ void TaskScheduler() {
   // Добавляем
   taskOutputDisplay.enable();
   // Если во время setup инициализировались IMU и PRS, то активируем
-  if (readsIMU == ON) {
+  if (readsIMU == ON)
+  {
     taskImuSenser.enable();
   }
-  if (readsPRS == ON) {
+  if (readsPRS == ON)
+  {
     taskBarometerSenser.enable();
   }
 // Для _TIMECRITICAL
 #ifdef _TIMECRITICAL
   events.addTask(taskTimeCritical);
   taskTimeCritical.enable();
-#endif  //_TIMECRITICAL
+#endif //_TIMECRITICAL
 }
 
 //******************************************************************************
 //  Установки (setup)
 //******************************************************************************
 
-void setup() {
+void setup()
+{
   SerialUSB.begin(230400);
   setupTrm();
   setupButton();
