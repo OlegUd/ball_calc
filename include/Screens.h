@@ -65,7 +65,7 @@ extern int twist;       // Rifle твист 320
 extern int muzzleV;     // Rifle начальная скорость пули 803
 extern int rangeZero;   // Rifle нуль пристрелки 100
 extern int scopH;       // Rifle высота установки опт. прицела 46
-extern int sizeTarget;  // Scope цель размер 180
+extern int sizeTarget;  // Scope цель размер 100 см
 extern float scopClick; // Scope цена клика опт. прицела
 extern float caliber;   // Bullet калибр
 extern float bc1;       // Bullet БК1 0.44
@@ -302,20 +302,21 @@ void screenKey()
   int lineUse = Key.updateLineUse(&controlKey); // возвращает номер линии на которой произошло нажатие 'USE' по умолчания lineUse==0
   int linesKey[] = {3, 4, 6, 7};
 
-  static float scrCorrecVert, scrCorrecHoriz, mlTargetMin, moaTargetMin, moaTarget = 36.0;
+  static float scrCorrecVert, scrCorrecHoriz, mlTargetMin, moaTargetMin, moaTarget;
 
   // Mil/Moa
   switch (scopMilMoa)
   {
   case 0:
     Key.lineSens(moa15x7_bits, 0, 15, 7, 0);
-    scrCorrecVert = correcVert_ml * 3.6;
-    scrCorrecHoriz = correcHoriz_ml * 3.6;
+    scrCorrecVert = correcVert_ml * MOA_PER_MIL;
+    scrCorrecHoriz = correcHoriz_ml * MOA_PER_MIL;
     break;
   case 1:
     Key.lineSens(mil15x7_bits, 0, 15, 7, 0);
     scrCorrecVert = correcVert_ml;
     scrCorrecHoriz = correcHoriz_ml;
+    moaTarget = mlTarget * MOA_PER_MIL;
     break;
   }
   // Батарея и отображение её заряда через 'batteryCharge'
@@ -377,15 +378,17 @@ void screenKey()
     Key.lineBitmapFrame(scop13x13_6_bits, 3);
     if (scopMilMoa == 1)
     {
-      mlTargetMin = float(sizeTarget) / 100; // минимальный размера цели в тыс. (для ограничения расчета дальности)
-      mlTarget = Key.lineChangeFloat(&controlKey, mlTarget, 0.01, mlTargetMin, 10.00, 3);
-      range = (sizeTarget * 10) / mlTarget;
+      mlTargetMin = float(sizeTarget) / 100.0f; // минимальный размера цели в тыс. (для ограничения расчета дальности), max range 1000 м
+      mlTarget = Key.lineChangeFloat(&controlKey, mlTarget, 0.01, mlTargetMin, 10.00f, 3);
+      range = (sizeTarget * 10.0f) / mlTarget;
     }
     else
     {
-      moaTargetMin = float(sizeTarget) / 27.78;
-      moaTarget = Key.lineChangeFloat(&controlKey, moaTarget, 0.05, moaTargetMin, 36.00, 3);
-      range = (sizeTarget * 36) / moaTarget; // дистанция(м) = (размер_цели(см) * 36) / размер_цели(moa)
+      // MOA: range(m) = sizeTarget(cm) × 10 × MOA_PER_MIL / moaTarget
+      // MOA_PER_MIL (3.4377) переводит MOA → mrad; 10 — тот же (см, mrad) → метры
+      moaTargetMin = float(sizeTarget) * MOA_PER_MIL / 100.0f; // max range 1000 м
+      moaTarget = Key.lineChangeFloat(&controlKey, moaTarget, 0.01, moaTargetMin, 10.0f * MOA_PER_MIL, 3);
+      range = (sizeTarget * 10.0f * MOA_PER_MIL) / moaTarget;
     }
     break;
   case RANGE:
@@ -542,7 +545,12 @@ void screenMotion()
   Motion.lineTitle("Motion", 1);
   Motion.dottedFrame(2, 1);
   // Линия 2
-  onOffIMU = Motion.lineState(&controlMotion, onOffIMU, 2);
+  // onOffIMU = Motion.lineState(&controlMotion, onOffIMU, 2); //разкоментировать, если изменять состояние нажатием 'Incr' -> '1'/'Decr'-> '0',
+  // тогда `if (lineUse == 2){onOffIMU = !onOffIMU;}` закоментировать
+  if (lineUse == 2) // изменение нажатием Use
+  {
+    onOffIMU = !onOffIMU;
+  }
   switch (onOffIMU)
   {
   case OFF: // IMU Off
@@ -790,6 +798,7 @@ void screenScope()
       .Decr = 1,
       .Incr = 1};
   Scope.controlButon(&controlScope);
+  int lineUse = Scope.updateLineUse(&controlScope); // закоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0' в Линии 4
   int linesScope[] = {2, 3, 4, 5};
   Scope.activeLines(&controlScope, linesScope, 3);
   Scope.yLineShift = 0; // отмена сдвига по оси Y
@@ -803,7 +812,12 @@ void screenScope()
   Scope.lineCharFrame("Hgh", 3);
   scopH = Scope.lineChangeInt(&controlScope, scopH, 1, 10, 100, 3);
   // Линия 4
-  scopMilMoa = Scope.lineState(&controlScope, scopMilMoa, 4);
+  // scopMilMoa = Scope.lineState(&controlScope, scopMilMoa, 4); //разкоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0',
+  // а `if (lineUse == 4){scopMilMoa = !scopMilMoa;}` закоментировать
+  if (lineUse == 4) // изменение нажатием Use
+  {
+    scopMilMoa = !scopMilMoa;
+  }
   switch (scopMilMoa)
   {
   case 0:
@@ -878,12 +892,18 @@ void screenEnvirn()
       .Decr = 1,
       .Incr = 1};
   Envirn.controlButon(&controlEnvirn);
+  int lineUse = Envirn.updateLineUse(&controlEnvirn); // закоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0' в Линии 4
   int linesEnvirn[] = {2, 3, 4, 5};
   Envirn.lineTitle("Envirn", 1);
   Envirn.dottedFrame(2, 1);
   if (readsPRS == ON)
   { //'== 1' BMP читается, '== 0' BMP не читается
-    onOffPRS = Envirn.lineState(&controlEnvirn, onOffPRS, 2);
+    // onOffPRS = Envirn.lineState(&controlEnvirn, onOffPRS, 2);//разкоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0',
+    // а `if (lineUse == 2){onOffPRS = !onOffPRS;}` закоментировать
+    if (lineUse == 2) // изменение нажатием Use
+    {
+      onOffPRS = !onOffPRS;
+    }
     switch (onOffPRS)
     {
     case OFF: // BMP Off и ' = 0' BMP не читается
