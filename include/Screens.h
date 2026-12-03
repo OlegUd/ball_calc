@@ -271,25 +271,28 @@ void outputDisplay()
 
 void screenKey()
 {
-  /*------------------------------------------------------------------------------------------------*
-    | Переменные для экрана Key:               |    c датчиков   |       вручную         |          |
-    -------------------------------------------------------------------------------------------------
-    |  0  | Крен винтовки............| шкала   |  int tiltGun    |           -           | шкала    | ограничение tiltCritic
-    -------------------------------------------------------------------------------------------------
-    |  1  | Вертикальная поправка....| +-99.99 |       -         | float correcVert_ml   | (ml)     |
-    |  2  | Горизонтальная поправка..| +-99.99 |       -         | float correcHoriz_ml  | (ml)     |
-    -------------------------------------------------------------------------------------------------
-    | 3.1 | Дальность до цели........| m   720 |       -         | int range             | (m)      |
-    | 3.2 | Размер цели..............| ml 2.50 |       -         | float mlTarget        | (ml)     |
-    -------------------------------------------------------------------------------------------------
-    |4-5.1| Направление ветра........| стрелка |       -         | int dirWind           | (o'clok) | ветер с направления
-    | 6.1 | Скорость ветра...........| ms 8    |       -         | float spWind          | (ms)     |
+  /*-------------------------------------------------------------------------------------------------*
+    | Переменные для экрана Key:               |    с датчиков   |        вручную        |          |
     --------------------------------------------------------------------------------------------------
-    |4-5.2| Направление цели.........| стрелка |       -         | float dirTarget       | (o'clok) | цель на направление
-    | 6.2 | Скорость цели............| ms 8    |       -         | float spTarget        | (ms)     |
-    ------------------------------------------------------------------------------------------------
-    |  7  | УМЦ......................| <˚ 15   | int targetAngle | int targetAngleManual | (˚)      |
-    *-----------------------------------------------------------------------------------------------*/
+    |  0  | Крен винтовки............| шкала   |  int tiltGun    |           -           | шкала    | onOffIMU = ON, ограничение tiltCritic
+    --------------------------------------------------------------------------------------------------
+    |  1  | Вертикальная поправка....| float   |       -         | float correcVert_ml   | (MIL/MOA)| CkOFF: 2 знака
+    |     |                          | int     |                 |                       | (клики)  | CkON: round до целого
+    |  2  | Горизонтальная поправка..| float   |       -         | float correcHoriz_ml  | (MIL/MOA)| CkOFF: 2 знака
+    |     |                          | int     |                 |                       | (клики)  | CkON: round до целого
+    --------------------------------------------------------------------------------------------------
+    | 3.1 | Дальность до цели........| m   720 |       -         | int range             | (m)      | по Use, demoRangeSize = RANGE
+    | 3.2 | Размер цели в MIL........| MIL 2.50|       -         | float mlTarget        | (MIL)    | по Use, demoRangeSize = SIZE, scopMilMoa = 1
+    |     | Размер цели в MOA........| MOA 8.59|       -         | float moaTarget       | (MOA)    | по Use, demoRangeSize = SIZE, scopMilMoa = 0
+    --------------------------------------------------------------------------------------------------
+    |4-5.1| Направление ветра........| стрелка |       -         | int dirWind           | (o'clok) | по Use, demoWindTarget = WIND, ветер с направления
+    | 6.1 | Скорость ветра...........| ms 8    |       -         | float spWind          | (ms)     | по Use, demoWindTarget = WIND
+    --------------------------------------------------------------------------------------------------
+    |4-5.2| Направление цели.........| стрелка |       -         | float dirTarget       | (o'clok) | по Use, demoWindTarget = TARGET, цель на направление
+    | 6.2 | Скорость цели............| ms 8    |       -         | float spTarget        | (ms)     | по Use, demoWindTarget = TARGET
+    --------------------------------------------------------------------------------------------------
+    |  7  | УМЦ......................| <˚ 15   | int targetAngle | int targetAngleManual | (˚)      | onOffIMU = ON / OFF
+    *-------------------------------------------------------------------------------------------------*/
 
   Key.beginMenu();
   button controlKey = {
@@ -351,11 +354,22 @@ void screenKey()
     break;
   }
   // Линия 1,2
-  // если scrCorrecVert == 0.00, то может скакать по горизонтали, плохо работает выравнивание, если в младшем разряде число, то ок!
-  // нули при moa = 36.00 и Ts = 100
+  // CkOFF: поправка в реальных MIL/MOA (float, 2 знака), склонна к "дрожанию"
+  //   выравнивания при значении 0.00 — если в младшем разряде есть цифра, всё ок.
+  // CkON: клики (int), round до целого — стабильное выравнивание по правому краю.
   Key.dottedFrame(2, 1);
-  Key.lineFloat(scrCorrecVert / scopClick, 1);
-  Key.lineFloat(scrCorrecHoriz / scopClick, 2);
+  if (scopClickOnOff == ON)
+  {
+    // CkON — поправки в кликах прицела, клики целые: округляем до ближайшего
+    Key.lineInt(int(round(scrCorrecVert / scopClick)), 1);
+    Key.lineInt(int(round(scrCorrecHoriz / scopClick)), 2);
+  }
+  else
+  {
+    // CkOFF — поправки в реальных MIL/MOA (scopClick = 1.00, деление нейтрально)
+    Key.lineFloat(scrCorrecVert / scopClick, 1);
+    Key.lineFloat(scrCorrecHoriz / scopClick, 2);
+  }
 
 #if 0 // для использования с вкл/выкл в меню кликов
     switch (scopClickOnOff)
@@ -791,15 +805,18 @@ void screenBullet()
 
 void screenScope()
 {
-  /*----------------------------------------------------------------------------------------------------------------*
-    |  Переменные для экрана 'Scope':                                                                               |
-    -----------------------------------------------------------------------------------------------------------------
-    | 1 | "Scope"...................................................................................................|
-    | 2 | Размер цели ...............................| TS 180   | int sizeTarget  | (sm)                            |
-    | 3 | Scope height (высота уст. прицела).........| Sh 70    | int scopH       | (mm)                            |
-    | 4 | Reticle Type MA/MIL (тип сетки)............|Rtc MA/MIL| byte scopMilMoa |                                 |
-    | 5 | Click adjustments (цена деления прицела)...| Ck 0.10  | float scopClick | (в ед. scopMilMoa: MOA или MIL) |
-    *---------------------------------------------------------------------------------------------------------------*/
+  /*-------------------------------------------------------------------------------------------------------------------*
+    |  Переменные для экрана 'Scope':                                                                                  |
+    --------------------------------------------------------------------------------------------------------------------
+    | 1 | "Scope"......................................................................................................|
+    | 2 | Размер цели ...............................| TS 180   | int sizeTarget      | (sm)                           |
+    | 3 | Scope height (высота уст. прицела).........| Sh 70    | int scopH           | (mm)                           |
+    | 4 | Reticle Type MA/MIL (тип сетки)............|Rtc MA/MIL| byte scopMilMoa     |                                |
+    | 5 | Click adjustments ON/OFF (клики вкл/выкл)..|CkON/CkOFF| byte scopClickOnOff |                                |
+    | 6 | Click adjustments value (цена деления).....| Ck 0.10  | float scopClick     | (в ед. scopMilMoa: MOA или MIL)|
+    |   |   └─ отображается ТОЛЬКО при CkON;                                                                           |
+    |   |      при CkOFF строка скрыта, scopClick = 1.00 (поправки в реальных MIL/MOA)                                 |
+    *------------------------------------------------------------------------------------------------------------------*/
   Scope.beginMenu();
   static button controlScope = {
       .Use = 1,
@@ -809,8 +826,11 @@ void screenScope()
       .Incr = 1};
   Scope.controlButon(&controlScope);
   int lineUse = Scope.updateLineUse(&controlScope); // закоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0' в Линии 4
-  int linesScope[] = {2, 3, 4, 5};
-  Scope.activeLines(&controlScope, linesScope, 3);
+
+  int linesScope[] = {2, 3, 4, 5, 6};
+  // Линия 6 (Ck) существует только при CkON — при CkOFF скрыта
+  int workLine = (scopClickOnOff == ON) ? 4 : 3;
+  Scope.activeLines(&controlScope, linesScope, workLine);
   Scope.yLineShift = 0; // отмена сдвига по оси Y
   // Линия 1
   Scope.lineTitle("Scope", 1);
@@ -821,70 +841,56 @@ void screenScope()
   // Линия 3
   Scope.lineCharFrame("Hgh", 3);
   scopH = Scope.lineChangeInt(&controlScope, scopH, 1, 10, 100, 3);
-  // Линия 4
-  // scopMilMoa = Scope.lineState(&controlScope, scopMilMoa, 4); //разкоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0',
-  // а `if (lineUse == 4){scopMilMoa = !scopMilMoa;}` закоментировать
-  if (lineUse == 4) // изменение нажатием Use
+  // Линия 4: тип сетки Rtc MA / Rtc MIL
+  if (lineUse == 4)
   {
     scopMilMoa = !scopMilMoa;
-    /*Сценарий: пользователь снял MIL-прицел, поставил MOA-прицел, зашёл в Scope,
-    переключил scopMilMoa на MOA. scopClick остаётся старым 0.1 (из MIL), а для MOA-прицела надо 0.25.
-    Пользователь, скорее всего, забудет его поправить, и получит клики, завышенные в 2.5 раза.
-    */
-    scopClick = (scopMilMoa == 1) ? 0.10f : 0.25f; // дефолт под тип сетки при переклюячения с MIL на MOA
+    // Сброс цены клика на стандарт под сетку — только при CkON.
+    // При CkOFF scopClick = 1.00 (поправки в реальных MOA/MIL), Rtc на него не влияет.
+    if (scopClickOnOff == ON)
+    {
+      scopClick = (scopMilMoa == 1) ? 0.10f : 0.25f; // дефолт под тип сетки при переклюячения с MIL на MOA
+    }
   }
   switch (scopMilMoa)
   {
   case 0:
-    Scope.lineCharFrame("Rtc MA", 4); // Scale
+    Scope.lineCharFrame("Rtc MA", 4);
     break;
   case 1:
     Scope.lineCharFrame("Rtc MIL", 4);
     break;
   }
-  // Линия 5
-  Scope.lineCharFrame("Ck", 5);
-  scopClick = Scope.lineChangeFloat(&controlScope, scopClick, 0.05, 0.05, 1.0, 5); // деление прицела 'click adjustments'
-
-#if 0
-    // Линия 4
-    //Scope.yLineShift = 6;
-    static int lineWork;
-    lineWork = Scope.activeLines(&controlScope, linesScope, 3);
-    Scope.lineChar("Reticle", 4);// Reticle Type - тип сетки
-    Scope.dottedFrame(2, 4);
-    if (lineWork == 4)
+  // Линия 5: CkOFF / CkON
+  if (lineUse == 5)
+  {
+    scopClickOnOff = !scopClickOnOff;
+    if (scopClickOnOff == ON)
     {
-      Scope.lineFrame(2, 4);
+      // Включили клики — дефолт под текущую сетку (MIL = 0.10, MOA = 0.25)
+      scopClick = (scopMilMoa == 1) ? 0.10f : 0.25f;
     }
-    scopMilMoa = Scope.lineState(&controlScope, scopMilMoa, 4);
-    // Линия 5
-    switch (scopMilMoa)
+    else
     {
-      case 0:
-      Scope.lineChar("moa", 5);//Scale
-        break;
-      case 1:
-        Scope.lineChar("mil", 5);
-        break;
-    }  
-    scopClickOnOff = Scope.lineState(&controlScope, scopClickOnOff, 6);
-    switch (scopClickOnOff)
-    {
-    case 0: //scopClick Off
-      lineWork = Scope.activeLines(&controlScope, linesScope, 3);
-      Scope.dottedFrame(1, 6);
-      Scope.lineCharFrame("Clic off", 6);//Clicks per unit of measure - клики за единицу измерения
-      break;
-    case 1: //scopClick On
-      lineWork = Scope.activeLines(&controlScope, linesScope, 4);
-      Scope.dottedFrame(2, 6);
-      Scope.lineCharFrame("Clic on", 6); // и выводит "on" в негативе
-      Scope.lineCharFrame("", 7);
-      scopClick = Scope.lineChangeFloat(&controlScope, scopClick, 0.05, 0.05, 0.25, 7); //деление прицела 'click adjustments'
-      break;
+      // Выключили — нейтральный делитель, поправки в реальных MOA/MIL
+      scopClick = 1.0f;
     }
-#endif
+  }
+  switch (scopClickOnOff)
+  {
+  case OFF:
+    Scope.lineCharFrame("CkOFF", 5);
+    break;
+  case ON:
+    Scope.lineCharFrame("CkON", 5);
+    break;
+  }
+  // Линия 6: значение Ck — только при CkON
+  if (scopClickOnOff == ON)
+  {
+    Scope.lineCharFrame("Ck", 6);
+    scopClick = Scope.lineChangeFloat(&controlScope, scopClick, 0.05, 0.05, 1.0, 6);
+  }
 
   Scope.runMenu();
 }
