@@ -142,15 +142,6 @@ static enum screen
 extern byte scopMilMoa;     //' = 1' вкл. расчет в MiL, ' = 0' выкл. расчет в MOA
 extern byte scopClickOnOff; //' = 1' вкл. расчет кликов, ' = 0' выкл. расчет кликов
 
-#if 0
-static enum scop {
-  click_mil = 0,
-  click_moa = 1,
-  click_on = 2,
-  click_off = 3
-} statusScop;
-#endif
-
 //******************************************************************************
 //  Описания функций (сначала глобальных, потом локальных)
 //******************************************************************************
@@ -371,25 +362,6 @@ void screenKey()
     Key.lineFloat(scrCorrecHoriz / scopClick, 2);
   }
 
-#if 0 // для использования с вкл/выкл в меню кликов
-    switch (scopClickOnOff)
-    {
-    case OFF: //scopClick Off
-      //Key.lineFloat(correcVert_ml, 1);
-      //Key.lineBitmapTr(trUp7x7_bits, 1); // Треуголник указавыающий направление корректировки
-      //Key.lineFloat(correcHoriz_ml, 2);
-      //Key.lineBitmapTr(trL7x7_bits, 2); // Треуголник указавыающий направление корректировки
-      Key.lineFloat(scrCorrecVert, 1);
-      Key.lineFloat(scrCorrecHoriz, 2);
-      break;
-    case ON: //scopClick On
-      //Key.lineFloat(correcVert_ml / scopClick, 1);
-      //Key.lineFloat(correcHoriz_ml / scopClick, 2);
-      Key.lineFloat(scrCorrecVert / scopClick, 1);
-      Key.lineFloat(scrCorrecHoriz / scopClick, 2);
-      break;
-    }
-#endif
   // Линия 3
 
   if (lineUse == 3) // по нажатию 'Use' перключения ввода данных для дальность/размер
@@ -825,7 +797,7 @@ void screenScope()
       .Decr = 1,
       .Incr = 1};
   Scope.controlButon(&controlScope);
-  int lineUse = Scope.updateLineUse(&controlScope); // закоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0' в Линии 4
+  int lineUse = Scope.updateLineUse(&controlScope);
 
   int linesScope[] = {2, 3, 4, 5, 6};
   // Линия 6 (Ck) существует только при CkON — при CkOFF скрыта
@@ -913,7 +885,7 @@ void screenEnvirn()
       .Decr = 1,
       .Incr = 1};
   Envirn.controlButon(&controlEnvirn);
-  int lineUse = Envirn.updateLineUse(&controlEnvirn); // закоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0' в Линии 4
+  int lineUse = Envirn.updateLineUse(&controlEnvirn);
   int linesEnvirn[] = {2, 3, 4, 5};
   Envirn.lineTitle("Envirn", 1);
   Envirn.dottedFrame(2, 1);
