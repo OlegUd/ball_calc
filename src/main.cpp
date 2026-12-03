@@ -266,10 +266,14 @@ void setup()
   setupBMP085();
   setupMPU6050();
   TaskScheduler();
+
+  Trm.printlnStrTrm(""); // пустая строка для отделить нажатия мигабщей "> Press Use!"
+
   // Загрузка завершена. Ожидание Use для входа в screenKey.
-  Trm.messagelnTrm("  > Press Use!", DELAY_MESSAGE);
   while (digitalRead(pUse))
   {
+    Trm.messageTrm("> Press Use!", DELAY_BLINK_ON);
+    Trm.messageTrm("", DELAY_BLINK_OFF);
     delay_ms(10); // антидребезг
   }
   while (!digitalRead(pUse))
