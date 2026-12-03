@@ -24,9 +24,10 @@
 #define DELAY_BLINK_ON 500  // Длительность отображения мигающего символа
 #define DELAY_BLINK_OFF 250 // Длительность отсутствия мигающего символа
 
-#define _CALIB // Калибровать при запуске и выводить значения акселя/гиро
-// #define _TIMER_CALIB // Время затраченное на выполнения калибровки
-#define _IMIT_CALIB   // Калибровка имитация
+/*Удалены: _CALIB, _IMIT_CALIB, _TIMER_CALIB
+Калибровка запускается только из screenMotion -> Calibr.
+Имитация калибровки исключена из кода.*/
+
 #define _SERIAL_CALIB // Вывод значения калибровки в сериал
 
 // #define _SERIAL_SCREEN_SET_IMU // Значения screenSetImu для вывода в сериал

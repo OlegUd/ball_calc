@@ -171,28 +171,28 @@ void callbackImuSenser()
 #endif                                                     //_SERIAL_IMU_TIMER
   }
 }
-// А если не сделает, что запланированно и надо с false выходить???
+
 bool callbackCalibrateImu()
 {
-  if (taskImuSenser.disable())
-  {
-    _WRITE_TO_SERIAL("Задача IMU отключена", );
-  }
-  if (taskBarometerSenser.disable())
-  {
-    _WRITE_TO_SERIAL("Задача PRS отключена", );
-  }
+  bool imuWasEnabled = taskImuSenser.isEnabled();
+  bool prsWasEnabled = taskBarometerSenser.isEnabled();
 
-  // <- Калибровки или имитация
-  calibrateOrImitat();
-  // -> Калибровки или имитация
+  taskImuSenser.disable();
+  taskBarometerSenser.disable();
 
-  events.enableAll(); // Включает все задачи в цепочке, корректно, без
-                      // запаздывания
-  _WRITE_TO_SERIAL("Задачи IMU включена", );
-  _WRITE_TO_SERIAL("Задачи PRS включена", );
+  // Калибровка (имитация исключена из кода)
+  calibrateImu();
 
-  return true;
+  // Восстановить только те задачи, что были активны И датчик доступен
+  if (imuWasEnabled && readsIMU == ON)
+    taskImuSenser.enable();
+  if (prsWasEnabled && readsPRS == ON)
+    taskBarometerSenser.enable();
+
+  _WRITE_TO_SERIAL("Задачи IMU (state): ", taskImuSenser.isEnabled());
+  _WRITE_TO_SERIAL("Задачи PRS (state): ", taskBarometerSenser.isEnabled());
+
+  return (readsIMU == ON);
 }
 
 void callbackPressureSenser()
@@ -266,7 +266,16 @@ void setup()
   setupBMP085();
   setupMPU6050();
   TaskScheduler();
-  // screenInfoBc();//Отключил, конфликтует с уст. режима Меню после калибровки
+  // Загрузка завершена. Ожидание Use для входа в screenKey.
+  Trm.messagelnTrm("  > Press Use!", DELAY_MESSAGE);
+  while (digitalRead(pUse))
+  {
+    delay_ms(10); // антидребезг
+  }
+  while (!digitalRead(pUse))
+  {
+    delay_ms(10); // ждём отпускания, чтобы нажатие не «проскочило» в screenKey
+  }
 }
 
 //******************************************************************************

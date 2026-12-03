@@ -541,9 +541,7 @@ void screenMotion()
   Motion.lineTitle("Motion", 1);
   Motion.dottedFrame(2, 1);
   // Линия 2
-  // onOffIMU = Motion.lineState(&controlMotion, onOffIMU, 2); //разкоментировать, если изменять состояние нажатием 'Incr' -> '1'/'Decr'-> '0',
-  // тогда `if (lineUse == 2){onOffIMU = !onOffIMU;}` закоментировать
-  if (lineUse == 2) // изменение нажатием Use
+  if (lineUse == 2 && readsIMU == ON) // изменение нажатием Use, только если датчик доступен
   {
     onOffIMU = !onOffIMU;
   }
@@ -628,12 +626,12 @@ void screenSetImu()
   | 0       0       16387   -1      2       0
   *===============================================*/
   SetImu.beginMenu();
-  static int16_t axManual = 792;
-  static int16_t ayManual = 587;
-  static int16_t azManual = 867;
-  static int16_t gxManual = 71;
-  static int16_t gyManual = -22;
-  static int16_t gzManual = -23;
+  int16_t axManual = mpu.getAccelOffsetX();
+  int16_t ayManual = mpu.getAccelOffsetY();
+  int16_t azManual = mpu.getAccelOffsetZ();
+  int16_t gxManual = mpu.getGyroOffsetX();
+  int16_t gyManual = mpu.getGyroOffsetY();
+  int16_t gzManual = mpu.getGyroOffsetZ();
   button controlSetImu = {
       .Use = 1,
       .Up = 1,
