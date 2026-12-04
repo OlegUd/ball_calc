@@ -43,7 +43,7 @@ extern byte readsIMU;
 extern byte onOffIMU;
 
 //******************************************************************************
-//  Прототипы глобальных функций и объекты
+//  Прототипы  функций и объекты
 //******************************************************************************
 
 extern Menu Trm;
@@ -52,10 +52,6 @@ MPU6050 mpu;
 void setupMPU6050(void);
 void calibrateImu(void);
 void delay_ms(unsigned long myDelay);
-
-//******************************************************************************
-//  Прототипы локальных функций и объектов
-//******************************************************************************
 
 void defaultSettingImu();
 void meanSensorsImu(void);
@@ -77,7 +73,7 @@ static int16_t mean_ax, mean_ay, mean_az, mean_gx, mean_gy, mean_gz;
 static int16_t ax_offset, ay_offset, az_offset, gx_offset, gy_offset, gz_offset;
 
 //******************************************************************************
-//  Описания функций (сначала глобальных, потом локальных)
+//  Описания функций
 //******************************************************************************
 
 /* Функция установки MPU6050 */
@@ -172,16 +168,33 @@ void calibrateImu()
   {
     meanSensorsImu();
 
-// Подтверждение каллибровки
+//[4] Калировка завершена
 #ifdef _SERIAL_CALIB
     SerialUSB.println("[4] Финиш!");
 #endif // _SERIAL_CALIB
-    //[4] Финиш
-    Trm.messageTrm("", 1); // затраем прогрессБар
-    Trm.messagelnTrm("[--- The finish! ---]", DELAY_REQUEST);
+
+        Trm.clearTrm();
+    Trm.printlnStrTrm("MPU6050 calibration");
+    Trm.printlnStrTrm("---------------------");
+    Trm.printlnStrTrm("");
+    Trm.printlnStrTrm("");
+    Trm.printlnStrTrm("[--- The finish! ---]");
+    Trm.printlnStrTrm("");
+
+    // Ожидание Use для выхода в результат.
+    while (digitalRead(pUse))
+    {
+      Trm.messageTrm("     Press Use!", DELAY_BLINK_ON);
+      Trm.messageTrm("", DELAY_BLINK_OFF);
+      delay_ms(10); // антидребезг
+    }
+    while (!digitalRead(pUse))
+    {
+      delay_ms(10); // ждём отпускания, чтобы нажатие не «проскочило» в screenKey
+    }
 
     //[5] вывод подробного результата калибровки
-    // resultImu();
+    resultImu();
   }
   state = 0;
 }
@@ -330,13 +343,18 @@ void resultImu()
   Trm.messagelnStrIntTrm(" GyroOffsetX: ", mpu.getGyroOffsetX());
   Trm.messagelnStrIntTrm("     OffsetY: ", mpu.getGyroOffsetY());
   Trm.messagelnStrIntTrm("     OffsetZ: ", mpu.getGyroOffsetZ());
-  Trm.printlnStrTrm("---------------------");
-  Trm.messageStrIntTrm("", mean_ax);
-  Trm.messageStrIntTrm(" ", mean_ay);
-  Trm.messageStrIntTrm(" ", mean_az);
-  Trm.messageStrIntTrm(" ", mean_gx);
-  Trm.messageStrIntTrm(" ", mean_gy);
-  Trm.messagelnStrIntTrm(" ", mean_gz);
+  Trm.printlnStrTrm("");
+  // Ожидание Use для выхода в screenMotion()
+  while (digitalRead(pUse))
+  {
+    Trm.messageTrm("     Press Use!", DELAY_BLINK_ON);
+    Trm.messageTrm("", DELAY_BLINK_OFF);
+    delay_ms(10); // антидребезг
+  }
+  while (!digitalRead(pUse))
+  {
+    delay_ms(10); // ждём отпускания, чтобы нажатие не «проскочило» в screenKey
+  }
 }
 
 #endif
