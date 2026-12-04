@@ -272,7 +272,7 @@ void setup()
   // Загрузка завершена. Ожидание Use для входа в screenKey.
   while (digitalRead(pUse))
   {
-    Trm.messageTrm("> Press Use!", DELAY_BLINK_ON);
+    Trm.messageTrm("     Press Use!", DELAY_BLINK_ON);
     Trm.messageTrm("", DELAY_BLINK_OFF);
     delay_ms(10); // антидребезг
   }
