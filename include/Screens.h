@@ -114,7 +114,6 @@ Menu SetImu;
 
 void screenKey();
 void screenSetup();
-void messagelnTrm(const char *str);
 void screenEnvirn(); // Environment
 void screenRifle();
 void screenBullet();
@@ -151,12 +150,7 @@ void setupTrm()
   Trm.beginTrm();
   Trm.printlnStrTrm("Device initialization");
   Trm.printlnStrTrm("---------------------");
-  Trm.messagelnTrm("+ SSD1306 initialized", DELAY_MESSAGE);
-}
-
-void messagelnTrm(const char *str)
-{
-  Trm.messagelnTrm(str, DELAY_MESSAGE);
+  Trm.printlnStrTrm("+ SSD1306 initialized");
 }
 
 void screenInfoBc()
@@ -886,9 +880,9 @@ void screenEnvirn()
   int lineUse = Envirn.updateLineUse(&controlEnvirn);
   int linesEnvirn[] = {2, 3, 4, 5};
   Envirn.lineTitle("Envirn", 1);
-  Envirn.dottedFrame(2, 1);
   if (readsPRS == ON)
-  { //'== 1' BMP читается, '== 0' BMP не читается
+  {
+    //'== 1' BMP читается, '== 0' BMP не читается
     // onOffPRS = Envirn.lineState(&controlEnvirn, onOffPRS, 2);//разкоментировать, если изменять состояние 'Incr' -> '1'/'Decr'-> '0',
     // а `if (lineUse == 2){onOffPRS = !onOffPRS;}` закоментировать
     if (lineUse == 2) // изменение нажатием Use
@@ -899,6 +893,7 @@ void screenEnvirn()
     {
     case OFF: // BMP Off и ' = 0' BMP не читается
       Envirn.activeLines(&controlEnvirn, linesEnvirn, 3);
+      Envirn.dottedFrame(2, 1);
       Envirn.lineCharFrame("disable", 2);
       Envirn.lineCharFrame("C", 3);
       Envirn.lineBitmap(gr_bits, 18, 3);
