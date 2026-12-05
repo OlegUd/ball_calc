@@ -12,18 +12,18 @@
 //  Секция определения констант
 //******************************************************************************
 #if _MODULE
-  //#define _SERIAL_PR           // Значения PR для вывода в сериал
+// #define _SERIAL_PR           // Значения PR для вывода в сериал
 #endif
 //******************************************************************************
 //  Секция определения макросов
 //******************************************************************************
 #if _MODULE
-  //макрос вывода данных в 'Serial' порт
-  #define _WRITE_TO_SERIAL(text, val) \
-    {                                 \
-      SerialUSB.print(text);          \
-      SerialUSB.println(val);         \
-    }
+// макрос вывода данных в 'Serial' порт
+#define _WRITE_TO_SERIAL(text, val) \
+  {                                 \
+    SerialUSB.print(text);          \
+    SerialUSB.println(val);         \
+  }
 #endif
 //******************************************************************************
 //  Определение глобальных переменных
@@ -32,12 +32,12 @@
 extern byte readsPRS; //' = 1' PRS читается, ' = 0' PRS не читается
 extern byte onOffPRS; //' = 1' PRS  сенсер вкл., ' = 0' PRS сенсер выкл.
 
-extern float temperatureSensC;      //сенсер температура (С˚)
-extern float temperatureSensF;      //сенсер температура (F˚)
-extern float pressureSensMmHg;      //сенсер давление (mmHg)
-extern float pressureSensMillibars; //сенсер давление (millibars)
-extern float altitudeSensMeters;    //сенсер ввысота (m)
-extern float altitudeSensFeet;      //сенсер ввысота (feet)
+extern float temperatureSensC;      // сенсер температура (С˚)
+extern float temperatureSensF;      // сенсер температура (F˚)
+extern float pressureSensMmHg;      // сенсер давление (mmHg)
+extern float pressureSensMillibars; // сенсер давление (millibars)
+extern float altitudeSensMeters;    // сенсер ввысота (m)
+extern float altitudeSensFeet;      // сенсер ввысота (feet)
 
 extern Menu Trm;
 
@@ -64,14 +64,13 @@ void setupBMP085()
 {
   if (!bmp.begin())
   {
-    Trm.printlnStrTrm("- BMP085  not found");
-    Trm.messagelnTrm("  |-- Sensor disabled",DELAY_MESSAGE);
+    Trm.printlnStrTrm("- BMP085  disabled");
     readsPRS = OFF;
     onOffPRS = OFF;
   }
   else
   {
-    Trm.messagelnTrm("+ BMP085  initialized",DELAY_MESSAGE);
+    Trm.printlnStrTrm("+ BMP085  initialized");
     readsPRS = ON;
     onOffPRS = ON;
   }
@@ -88,16 +87,16 @@ void pressureSenser()
   temperatureSensC = bmp.readTemperature();         //(экран) TemperatureC окружающей среды
   temperatureSensF = temperatureSensC * 9 / 5 + 32; //(расчет) перевод (С) в (F) emperatureF окружающей среды
 
-  long realPressure = bmp.readPressure();     //давление в (Pa)
+  long realPressure = bmp.readPressure();     // давление в (Pa)
   pressureSensMmHg = realPressure / 133.3224; //(экран) MillimetersHg абсолютное давления
   pressureSensMillibars = realPressure / 100; //(расчет) Millibars абсолютное давления
 
   altitudeSensMeters = bmp.getAltitude(realPressure); //(экран)AltitudeMeters над уровнем морем
   altitudeSensFeet = altitudeSensMeters / 0.3048;     //(расчет) перевод (м) в (футы) AltitudeFeet над уровнем морем
 
-  #ifdef _SERIAL_PR
-    serialPr();
-  #endif //_SERIAL_PR
+#ifdef _SERIAL_PR
+  serialPr();
+#endif //_SERIAL_PR
 }
 
 void serialPr()

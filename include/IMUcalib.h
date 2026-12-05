@@ -83,14 +83,13 @@ void setupMPU6050()
   {                 // если гироскоп и акселерометр не инициализацируется, то:
     readsIMU = OFF;
     onOffIMU = OFF;
-    Trm.messagelnTrm("- MPU6050 not found", DELAY_MESSAGE);
-    Trm.messagelnTrm("  |-- Sensor disabled", DELAY_MESSAGE);
+    Trm.printlnStrTrm("- MPU6050 disabled");
   }
   else
   {
     readsIMU = ON;
     onOffIMU = ON;
-    Trm.messagelnTrm("+ MPU6050 initialized", DELAY_MESSAGE);
+    Trm.printlnStrTrm("+ MPU6050 initialized");
     // Применяем дефолтные смещения (без вывода).
     // Доступны для просмотра/правки в screenMotion -> SetIMU.
     defaultSettingImu();
@@ -173,7 +172,7 @@ void calibrateImu()
     SerialUSB.println("[4] Финиш!");
 #endif // _SERIAL_CALIB
 
-        Trm.clearTrm();
+    Trm.clearTrm();
     Trm.printlnStrTrm("MPU6050 calibration");
     Trm.printlnStrTrm("---------------------");
     Trm.printlnStrTrm("");
