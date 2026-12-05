@@ -1,13 +1,13 @@
 #ifndef _PINBC_H // Блокируем повторное включение этого модуля
 #define _PINBC_H
 
-#include "Incl.h"
+#include <Menu.h>
 //******************************************************************************
-//  Прототипы глобальных функций и объекты
+//   Прототипы глобальных функций и объекты
 //******************************************************************************
 
 void setupButton(void);
-extern void messagelnTrm(const char *str);
+extern Menu Trm;
 
 //******************************************************************************
 //  Локальные переменные
@@ -15,15 +15,15 @@ extern void messagelnTrm(const char *str);
 
 enum pin
 {
-  pinRight = 0, //pin "ВПРАВО"
-  pinLeft = 1,  //pin "ВЛЕВО"
-  pinSetup = 2, //pin "Установки"
-  //pinWind = 3,     //pin "Ветер" - не использую
-  //pinTarget = 4,   //pin "Цель - не использую
-  pinBc = 5,   //pin "ВС"
-  pinUse = 6,  //pin "ВВОДА"
-  pinUp = 7,   //pin "ВВЕРХ"
-  pinDown = 8, //pin "ВНИЗ"
+  pinRight = 0, // pin "ВПРАВО"
+  pinLeft = 1,  // pin "ВЛЕВО"
+  pinSetup = 2, // pin "Установки"
+  // pinWind = 3,     //pin "Ветер" - не использую
+  // pinTarget = 4,   //pin "Цель - не использую
+  pinBc = 5,   // pin "ВС"
+  pinUse = 6,  // pin "ВВОДА"
+  pinUp = 7,   // pin "ВВЕРХ"
+  pinDown = 8, // pin "ВНИЗ"
 };
 
 //******************************************************************************
@@ -36,7 +36,7 @@ void setupButton()
   {
     pinMode(i, INPUT);
   }
-  messagelnTrm("+ BUTTON  initialized");
+  Trm.printlnStrTrm("+ BUTTON  initialized");
 }
 
 #endif
