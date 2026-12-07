@@ -7,6 +7,7 @@
 
 #include <MPU6050.h>
 #include <Menu.h>
+#include "Utilit.h"
 #include "Incl.h"
 
 //******************************************************************************
@@ -79,6 +80,8 @@ static int16_t ax_offset, ay_offset, az_offset, gx_offset, gy_offset, gz_offset;
 /* Функция установки MPU6050 */
 void setupMPU6050()
 {
+  i2cBusRecovery(); // ← на случай, если датчик оставил шину в stuck с прошлой загрузки
+
   if (!mpu.begin()) //(MPU6050_SCALE_1000DPS, MPU6050_RANGE_2G, MPU6050_ADDRESS)
   {                 // если гироскоп и акселерометр не инициализацируется, то:
     readsIMU = OFF;

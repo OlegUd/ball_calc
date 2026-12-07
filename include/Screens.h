@@ -534,16 +534,28 @@ void screenMotion()
   // Линия 1
   Motion.lineTitle("Motion", 1);
   Motion.dottedFrame(2, 1);
-  // Линия 2
-  if (lineUse == 2 && readsIMU == ON) // изменение нажатием Use, только если датчик доступен
+
+  // Линия 2: toggle IMU или выход, если датчик потерян
+  if (lineUse == 2)
   {
-    onOffIMU = !onOffIMU;
+    if (readsIMU == ON)
+    {
+      onOffIMU = !onOffIMU; // датчик жив — обычный toggle
+    }
+    else
+    {
+      // Датчик потерян — выходим в Setup. Без этого пользователь застревает
+      // на экране Motion: строки 3,4,7 не нарисованы (case OFF), toggle
+      // защищён readsIMU == ON.
+      selectScreen = scrSetup;
+      return;
+    }
   }
   switch (onOffIMU)
   {
   case OFF: // IMU Off
     Motion.activeLines(&controlMotion, linesMotion, 0);
-    Motion.lineCharFrame("disable", 2);
+    Motion.lineCharFrame(readsIMU == ON ? "disable" : "lost", 2);
     break;
   case ON: // IMU On
     lineWork = Motion.activeLines(&controlMotion, linesMotion, 3);

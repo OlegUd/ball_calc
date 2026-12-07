@@ -3,7 +3,7 @@
 //******************************************************************************
 
 #include "main.h"
-
+#include "Utilit.h"
 #include "Incl.h"
 
 //******************************************************************************
@@ -144,32 +144,39 @@ void callbackOutputDisplay() { outputDisplay(); }
 void callbackImuSenser()
 {
   // double timer = micros();
+
+  static byte failCount = 0;
   if (mpu.fastRegister8(MPU6050_REG_WHO_AM_I) != 0x68) // если не доступен
   {
-    taskImuSenser.disable();
-    onOffIMU = OFF;
-    // добавить флагImu отключения
-    _WRITE_TO_SERIAL("Задача IMU отключена", );
-  }
-  else
-  {
-    // по флагImu отключения запустить задачу
-    // флагImu поднять
-    if (taskImuSenser.isFirstIteration())
+    if (++failCount >= SENSOR_FAIL_LIMIT)
     {
-      calculFirstImu();
-#ifdef _SERIAL_IMU_TIMER_FIRST
-      _WRITE_TO_SERIAL_DBL(
-          (double)(micros() - timer) / 1000, 3,
-          " <= (mlsec) taskImuSenser.isFirstIteration"); // 2.01
-#endif                                                   //_SERIAL_IMU_TIMER_FIRST
+      taskImuSenser.disable();
+      readsIMU = OFF;
+      onOffIMU = OFF;
+      i2cBusRecovery(); // ← пытаемся спасти шину, чтобы OLED и PRS не пострадали
+                        // if (selectScreen == scrMotion || selectScreen == scrSetup)
+      selectScreen = scrKey;
+      failCount = 0;
+      _WRITE_TO_SERIAL("IMU: sensor lost, task disabled", );
     }
-    calculImu();
-#ifdef _SERIAL_IMU_TIMER
-    _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
-                         " <= (mlsec) callbackImuSenser"); // 3.03 - 3.05
-#endif                                                     //_SERIAL_IMU_TIMER
   }
+
+  // по флагImu отключения запустить задачу
+  // флагImu поднять
+  if (taskImuSenser.isFirstIteration())
+  {
+    calculFirstImu();
+#ifdef _SERIAL_IMU_TIMER_FIRST
+    _WRITE_TO_SERIAL_DBL(
+        (double)(micros() - timer) / 1000, 3,
+        " <= (mlsec) taskImuSenser.isFirstIteration"); // 2.01
+#endif                                                 //_SERIAL_IMU_TIMER_FIRST
+  }
+  calculImu();
+#ifdef _SERIAL_IMU_TIMER
+  _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
+                       " <= (mlsec) callbackImuSenser"); // 3.03 - 3.05
+#endif                                                   //_SERIAL_IMU_TIMER
 }
 
 bool callbackCalibrateImu()
@@ -198,31 +205,38 @@ bool callbackCalibrateImu()
 void callbackPressureSenser()
 {
   // double timer = micros();
+
+  static byte failCount = 0;
+
   if (bmp.fastRegister8(BMP085_REG_CHIP_ID) != 0x55) // если не доступен
   {
-    taskBarometerSenser.disable();
-    onOffPRS = OFF;
-    // добавить флагPRS отключения
-    _WRITE_TO_SERIAL("Задача PRS отключена", );
-  }
-  else
-  {
-    // по флагPRS отключения запустить задачу
-    // флагPRS поднять
-    if (taskBarometerSenser.isFirstIteration())
+    if (++failCount >= SENSOR_FAIL_LIMIT)
     {
-      firstPressureSenser();
-#ifdef _SERIAL_PR_TIMER_FIRST
-      _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
-                           " <= (mlsec) firstPressureSenser"); // 0.52
-#endif                                                         // _SERIAL_PR_TIMER_FIRST
+      taskBarometerSenser.disable();
+      readsPRS = OFF; // screenSetup больше не покажет Envirn с PRS
+      onOffPRS = OFF;
+      i2cBusRecovery(); // ← пытаемся спасти шину, чтобы OLED и PRS не пострадали
+                        // if (selectScreen == scrMotion || selectScreen == scrSetup)
+      selectScreen = scrKey;
+      failCount = 0;
+      _WRITE_TO_SERIAL("PRS: sensor lost, task disabled", );
     }
-    pressureSenser();
-#ifdef _SERIAL_PR_TIMER
-    _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
-                         " <= (mlsec) pressureSenser"); // 26.00 - 28.00
-#endif                                                  // _SERIAL_PR_TIMER
   }
+  // по флагPRS отключения запустить задачу
+  // флагPRS поднять
+  if (taskBarometerSenser.isFirstIteration())
+  {
+    firstPressureSenser();
+#ifdef _SERIAL_PR_TIMER_FIRST
+    _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
+                         " <= (mlsec) firstPressureSenser"); // 0.52
+#endif                                                       // _SERIAL_PR_TIMER_FIRST
+  }
+  pressureSenser();
+#ifdef _SERIAL_PR_TIMER
+  _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
+                       " <= (mlsec) pressureSenser"); // 26.00 - 28.00
+#endif                                                // _SERIAL_PR_TIMER
 }
 
 //******************************************************************************
