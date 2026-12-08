@@ -125,7 +125,7 @@ void calibrateImu()
 #endif // _SERIAL_CALIB
 
   // Подготовка калибровки
-  Trm.printlnStrTrm("MPU6050 calibration");
+  Trm.printlnStrTrm(" MPU6050 calibration");
   Trm.printlnStrTrm("---------------------");
   //[1] Обнуление MPU
   // Сброс установок смещения
@@ -136,8 +136,8 @@ void calibrateImu()
   mpu.setGyroOffsetY(0);
   mpu.setGyroOffsetZ(0);
   // Вывод обнуления в терминал
-  Trm.messagelnTrm("Zeroing sensors", DELAY_MESSAGE);
-  Trm.messagelnTrm(" |-- done", DELAY_MESSAGE);
+  Trm.printlnStrTrm("Zeroing sensors");
+  Trm.printlnStrTrm("    |-- done");
 
   if (state == 0)
   {
@@ -145,9 +145,10 @@ void calibrateImu()
     SerialUSB.println("[2] Чтение MPU в первый раз...");
 #endif // _SERIAL_CALIB
     //[2] Чтение MPU в первый раз
-    Trm.messagelnTrm("Reading sensors", DELAY_MESSAGE);
+    Trm.printlnStrTrm("Reading sensors");
     meanSensorsImu();
-    Trm.messagelnTrm(" |-- done", DELAY_MESSAGE);
+    Trm.printlnStrTrm("    |-- done");
+    Trm.printlnStrTrm("---------------------");
     state++;
   }
 
@@ -158,7 +159,7 @@ void calibrateImu()
 #endif // _SERIAL_CALIB
 
     //[3] Вычисление смещения и средних значений
-    Trm.messagelnTrm("Calculating", DELAY_MESSAGE);
+    // Trm.printlnStrTrm("Calculating");//было
     offsetSensorsImu();
     state++;
   }
@@ -173,7 +174,7 @@ void calibrateImu()
 #endif // _SERIAL_CALIB
 
     Trm.clearTrm();
-    Trm.printlnStrTrm("MPU6050 calibration");
+    Trm.printlnStrTrm(" MPU6050 calibration");
     Trm.printlnStrTrm("---------------------");
     Trm.printlnStrTrm("");
     Trm.printlnStrTrm("");
@@ -290,8 +291,11 @@ void offsetSensorsImu()
     SerialUSB.print(counterReady);
     _WRITE_TO_SERIAL(" ... ", ready);
 #endif
-    Trm.progressBar(counterReady);
+
+    // Trm.progressBar(counterReady);//было
     //_WRITE_TO_SERIAL("counterReady: ", counterReady);
+    Trm.messageTrm("", 1);
+    Trm.messageStrIntTrm("   Calculating: ", counterReady);
     counterReady++;
   }
 }
