@@ -111,7 +111,7 @@ public:
    */
   void messageTrm(const char *str, unsigned long pause);
   /**
-   * [messmessagelnTrmageTrm - вывод сообщения c переносом строки]
+   * [messagelnTrm - вывод сообщения c переносом строки]
    *
    * @param  *str          [строка]
    * @param  pause         [длительность задержки вывода следующей строки]
