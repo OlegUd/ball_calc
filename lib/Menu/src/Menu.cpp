@@ -156,7 +156,7 @@ void Menu::messageTrm(const char *str, unsigned long pause)
   setXCursorTrm(0);    // в начало строки
   printStrTrm(str);    // вывод строки
   delay_ms(pause);
-  fillRectTrm(0, 127); // затираем
+  // fillRectTrm(0, 127); // затирание лишнее
 }
 
 void Menu::messagelnTrm(const char *str, unsigned long pause)
