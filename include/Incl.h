@@ -24,12 +24,12 @@
 // `+` проверка работоспособности
 // #define _SERIAL_CALIB // Вывод значения калибровки в сериал +
 
-//#define _SERIAL_SCREEN_SET_IMU // Значения screenSetImu для вывода в сериал +
-//#define _SERIAL_IMU // Значения calculImu для вывода в сериал +
-//#define _SERIAL_IMU_TIMER // Значение времни опроса IMU, одновременный вывод с первичным +
+// #define _SERIAL_SCREEN_SET_IMU // Значения screenSetImu для вывода в сериал +
+// #define _SERIAL_IMU // Значения calculImu для вывода в сериал +
+// #define _SERIAL_IMU_TIMER // Значение времни опроса IMU, одновременный вывод с первичным +
 
-#define _SERIAL_PR // Значения PR для вывода в сериал +
-//#define _SERIAL_PR_TIMER // Значение времни опроса PR, одновременный вывод с первичным +
+// #define _SERIAL_PR // Значения PR для вывода в сериал +
+// #define _SERIAL_PR_TIMER // Значение времни опроса PR, одновременный вывод с первичным +
 
 // #define _SERIAL_BC // Значения BC для вывода в сериал +
 // #define _PROCESSING // Значения calculImu для вывода для PROCESSING - не получилось со скейчем в PROCESSING, данные передаются!!!
