@@ -12,29 +12,11 @@
 //******************************************************************************
 //  Секция определения констант
 //******************************************************************************
-#if _MODULE
-#define ON 1                // Включено
-#define OFF 0               // Выключено
-#define DELAY_REQUEST 3000  // Длительность отображения запроса  на дисплее
-#define DELAY_MESSAGE 500   // Длительность отображения сообщения на дисплее
-#define DELAY_BLINK_ON 500  // Длительность отображения мигающего символа
-#define DELAY_BLINK_OFF 250 // Длительность отсутствия мигающего символа
-
-// Удалены: _CALIB, _TIMER_CALIB, _IMIT_CALIB
-
-#define _SERIAL_CALIB // Значения Калибровки для вывода в сериал
 
 //******************************************************************************
 //  Определения макросов
 //******************************************************************************
 
-// Вывод данных в 'Serial' порт
-#define _WRITE_TO_SERIAL(text, val) \
-  {                                 \
-    SerialUSB.print(text);          \
-    SerialUSB.println(val);         \
-  }
-#endif
 //******************************************************************************
 //  Глобальные переменные
 //******************************************************************************
@@ -168,7 +150,7 @@ void calibrateImu()
   {
     meanSensorsImu();
 
-//[4] Калировка завершена
+//[4] Калибровка завершена
 #ifdef _SERIAL_CALIB
     SerialUSB.println("[4] Финиш!");
 #endif // _SERIAL_CALIB
@@ -292,10 +274,10 @@ void offsetSensorsImu()
     _WRITE_TO_SERIAL(" ... ", ready);
 #endif
 
-    // Trm.progressBar(counterReady);//было
+    // Trm.progressBar(counterReady);//вывод прогресбара колибровки
     //_WRITE_TO_SERIAL("counterReady: ", counterReady);
     Trm.messageTrm("", 1);
-    Trm.messageStrIntTrm("   Calculating: ", counterReady);
+    Trm.messageStrIntTrm("   Calculating: ", counterReady); // мигающая надпись со счетчиком циклов
     counterReady++;
   }
 }
