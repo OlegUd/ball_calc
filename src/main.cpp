@@ -3,7 +3,6 @@
 //******************************************************************************
 
 #include "main.h"
-
 #include "Incl.h"
 
 //******************************************************************************
@@ -143,7 +142,10 @@ void callbackOutputDisplay() { outputDisplay(); }
 // задач по сканированию
 void callbackImuSenser()
 {
-  // double timer = micros();
+#ifdef _SERIAL_IMU_TIMER
+  double timer = micros(); // для _SERIAL_IMU_TIMER_FIRST, _SERIAL_IMU_TIMER - разкоментировать
+#endif
+
   if (mpu.fastRegister8(MPU6050_REG_WHO_AM_I) != 0x68) // если не доступен
   {
     taskImuSenser.disable();
@@ -158,7 +160,7 @@ void callbackImuSenser()
     if (taskImuSenser.isFirstIteration())
     {
       calculFirstImu();
-#ifdef _SERIAL_IMU_TIMER_FIRST
+#ifdef _SERIAL_IMU_TIMER
       _WRITE_TO_SERIAL_DBL(
           (double)(micros() - timer) / 1000, 3,
           " <= (mlsec) taskImuSenser.isFirstIteration"); // 2.01
@@ -197,7 +199,10 @@ bool callbackCalibrateImu()
 
 void callbackPressureSenser()
 {
-  // double timer = micros();
+#ifdef _SERIAL_PR_TIMER
+  double timer = micros(); // для _SERIAL_PR_TIMER_FIRST, _SERIAL_PR_TIMER - разкоментировать
+#endif
+
   if (bmp.fastRegister8(BMP085_REG_CHIP_ID) != 0x55) // если не доступен
   {
     taskBarometerSenser.disable();
@@ -212,7 +217,7 @@ void callbackPressureSenser()
     if (taskBarometerSenser.isFirstIteration())
     {
       firstPressureSenser();
-#ifdef _SERIAL_PR_TIMER_FIRST
+#ifdef _SERIAL_PR_TIMER
       _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
                            " <= (mlsec) firstPressureSenser"); // 0.52
 #endif                                                         // _SERIAL_PR_TIMER_FIRST
