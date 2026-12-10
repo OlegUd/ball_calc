@@ -18,10 +18,13 @@
 //  Не изменять! Очередность '#define _TIMECRITICAL' и '#include <TaskScheduler.h>'
 //******************************************************************************
 
-// #define _TIMECRITICAL //Включить отслеживания выполнения задач
+//#define _TIMECRITICAL // Включить отслеживания выполнения задач +
+
 #ifdef _TIMECRITICAL
-#define _TASK_TIMECRITICAL // Отслеживание выполняемости задач (успевают ли?)
-#endif                     //_TIMECRITICAL
+/*`_TASK_TIMECRITICAL` - отслеживание выполняемости задач (успевают ли?) дифайн из `TaskScheduler.h`,
+не путать с `TASK_TIME_TIMECRITICAL` из `#define TASK_TIME_TIMECRITICAL 2000`*/
+#define _TASK_TIMECRITICAL
+#endif //_TIMECRITICAL
 
 #include <TaskScheduler.h>
 
