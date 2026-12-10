@@ -13,7 +13,6 @@
  *
  */
 
-// #include <Arduino.h>  //file for the Arduino SDK
 #include "Menu.h"
 #include <SPI.h> //SPI Master library for Arduino Zero.
 #include <Adafruit_GFX.h>
@@ -21,17 +20,6 @@
 #include <icns.h>           //иконки 'bitmap'
 #include <Helvetica9pt7b.h> //h => ('A-Z' 13 тчк, '0-9' 12 тчк, 'a-z' 10-13 тчк)
                             //до след. символа по оси х ('0-9' 10 тчк, '.' 5 тчк, '-' 6 тчк)
-
-// #include <Wire.h>     //TWI/I2C library for Arduino Zero
-// #include <math.h>     //lib 'математика'
-
-#define _WRITE_TO_SERIAL(text, val) \
-  {                                 \
-    SerialUSB.print(text);          \
-    SerialUSB.println(val);         \
-  } // макрос вывода данных в 'Serial' порт
-
-#define M_PI 3.14159265358979323846
 // инициализация дисплея
 #define OLED_MOSI 9
 #define OLED_CLK 10
