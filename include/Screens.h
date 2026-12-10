@@ -7,7 +7,6 @@
 
 #include <Menu.h>
 #include <icns.h>
-#include <TaskScheduler.h>
 #include "Incl.h"
 #include "IMUcalib.h"
 
@@ -15,27 +14,9 @@
 //  Секция определения констант
 //******************************************************************************
 
-#if _MODULE
-#define ON 1     // Включено
-#define OFF 0    // Выключено
-#define WIND 0   // Соответствие направлению для ветра
-#define TARGET 1 // Соответствие направлению для цели
-#define SIZE 0   // Соответствие размеру цели в милах
-#define RANGE 1  // Соответствие дальности до цели
-#endif
-
 //******************************************************************************
 //  Определения макросов
 //******************************************************************************
-
-#if _MODULE
-// макрос вывода данных в 'Serial' порт
-#define _WRITE_TO_SERIAL(text, val) \
-  {                                 \
-    SerialUSB.print(text);          \
-    SerialUSB.println(val);         \
-  }
-#endif
 
 //******************************************************************************
 //  Глобальные переменные
@@ -163,9 +144,6 @@ void screenInfoBc()
   Trm.printlnStrTrm("Calibration MPU");
   Trm.printlnStrTrm("No saving to flash");
   Trm.printlnStrTrm("No sleep");
-  // Пауза перед выводом результата калибровки
-  // while (digitalRead(pinBc));
-  delay_ms(DELAY_MESSAGE);
 }
 
 void outputDisplay()
