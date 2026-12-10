@@ -138,25 +138,20 @@ void callbacktaskTimeCritical()
 //******************************************************************************
 
 void callbackOutputDisplay() { outputDisplay(); }
-// выделить в отдельный калбек-доступности IMU/PRS, и ему назначить вкл/откл
-// задач по сканированию
 void callbackImuSenser()
 {
 #ifdef _SERIAL_IMU_TIMER
-  double timer = micros(); // для _SERIAL_IMU_TIMER_FIRST, _SERIAL_IMU_TIMER - разкоментировать
+  double timer = micros();
 #endif
 
   if (mpu.fastRegister8(MPU6050_REG_WHO_AM_I) != 0x68) // если не доступен
   {
     taskImuSenser.disable();
     onOffIMU = OFF;
-    // добавить флагImu отключения
     _WRITE_TO_SERIAL("Задача IMU отключена", );
   }
   else
   {
-    // по флагImu отключения запустить задачу
-    // флагImu поднять
     if (taskImuSenser.isFirstIteration())
     {
       calculFirstImu();
@@ -164,7 +159,7 @@ void callbackImuSenser()
       _WRITE_TO_SERIAL_DBL(
           (double)(micros() - timer) / 1000, 3,
           " <= (mlsec) taskImuSenser.isFirstIteration"); // 2.01
-#endif                                                   //_SERIAL_IMU_TIMER_FIRST
+#endif                                                   //_SERIAL_IMU_TIMER
     }
     calculImu();
 #ifdef _SERIAL_IMU_TIMER
@@ -200,7 +195,7 @@ bool callbackCalibrateImu()
 void callbackPressureSenser()
 {
 #ifdef _SERIAL_PR_TIMER
-  double timer = micros(); // для _SERIAL_PR_TIMER_FIRST, _SERIAL_PR_TIMER - разкоментировать
+  double timer = micros();
 #endif
 
   if (bmp.fastRegister8(BMP085_REG_CHIP_ID) != 0x55) // если не доступен
@@ -220,7 +215,7 @@ void callbackPressureSenser()
 #ifdef _SERIAL_PR_TIMER
       _WRITE_TO_SERIAL_DBL((double)(micros() - timer) / 1000, 3,
                            " <= (mlsec) firstPressureSenser"); // 0.52
-#endif                                                         // _SERIAL_PR_TIMER_FIRST
+#endif                                                         // _SERIAL_PR_TIMER
     }
     pressureSenser();
 #ifdef _SERIAL_PR_TIMER
