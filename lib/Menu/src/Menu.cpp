@@ -1,5 +1,4 @@
 /*
- *
  * Изменения:
  * [1] Добавил '_' перед именем аргументов функций, что бы была возможность различать имена переменных внутри функций.
  * [2] Убрал 'positive'.
@@ -10,22 +9,10 @@
  *
  * Вывод для float: целой части => 'display.print(spTarget,0)',
  * для вывода после запятой ('n'- кол. разрядов)  => display.print(spTarget,n)
- *
  */
 
 #include "Menu.h"
-#include <SPI.h> //SPI Master library for Arduino Zero.
-#include <Adafruit_GFX.h>
-#include <Adafruit_SSD1306.h>
-#include <icns.h>           //иконки 'bitmap'
-#include <Helvetica9pt7b.h> //h => ('A-Z' 13 тчк, '0-9' 12 тчк, 'a-z' 10-13 тчк)
-                            //до след. символа по оси х ('0-9' 10 тчк, '.' 5 тчк, '-' 6 тчк)
-// инициализация дисплея
-#define OLED_MOSI 9
-#define OLED_CLK 10
-#define OLED_DC 11
-#define OLED_CS 12
-#define OLED_RESET 13
+
 Adafruit_SSD1306 display(OLED_MOSI, OLED_CLK, OLED_DC, OLED_RESET, OLED_CS);
 
 Menu::Menu() {}

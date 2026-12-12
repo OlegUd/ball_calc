@@ -4,8 +4,21 @@
 #define _Menu_h_
 
 #include <Arduino.h>
+#include <SPI.h> //SPI Master library for Arduino Zero.
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <icns.h>           //иконки 'bitmap'
+#include <Helvetica9pt7b.h> //h => ('A-Z' 13 тчк, '0-9' 12 тчк, 'a-z' 10-13 тчк)
+                            //до след. символа по оси х ('0-9' 10 тчк, '.' 5 тчк, '-' 6 тчк)
 
-/** Пины для меню **/
+// инициализация дисплея
+#define OLED_MOSI 9
+#define OLED_CLK 10
+#define OLED_DC 11
+#define OLED_CS 12
+#define OLED_RESET 13
+
+/** Пины для меню и инициализации в `setupButton` **/
 enum pinMenu
 {
   pRight = 0, // p "ВПРАВО"
