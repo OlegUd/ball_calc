@@ -2,13 +2,39 @@
 //  Заголовочные файлы используемых модулей
 //******************************************************************************
 
-#include "main.h"
+
+#include <Arduino.h>
+//#include "main.h"
+#include "PinBc.h"
+#include "Screens.h"
+#include "Utilit.h"
+#include "PRScalc.h"
+#include "CalcBC.h"
+#include "IMUcalib.h"
+#include "IMUcalc.h"
 #include "Incl.h"
+
+//******************************************************************************
+//  Не изменять! Очередность '#define _TIMECRITICAL' и '#include <TaskScheduler.h>'
+//******************************************************************************
+
+//#define _TIMECRITICAL // Включить отслеживания выполнения задач +
+
+#ifdef _TIMECRITICAL
+/*`_TASK_TIMECRITICAL` - отслеживание выполняемости задач (успевают ли?) дифайн из `TaskScheduler.h`,
+не путать с `TASK_TIME_TIMECRITICAL` из `#define TASK_TIME_TIMECRITICAL 2000`*/
+#define _TASK_TIMECRITICAL
+#endif //_TIMECRITICAL
+
+#include <TaskScheduler.h>
 
 //******************************************************************************
 //  Секция определения констант
 //******************************************************************************
-
+#define TASK_TIME_IMU 15            // Время опроса IMU
+#define TASK_TIME_DISPLAY 90        // Время опроса дисплея
+#define TASK_TIME_PRS 1000          // 3000 //Время опроса барометра
+#define TASK_TIME_TIMECRITICAL 2000 // Время опроса выполнения задач
 //******************************************************************************
 //  Секция определения макросов
 //******************************************************************************
@@ -81,7 +107,7 @@ int targetAngleManual = 0;    //(˚), вручную, умц
 Scheduler events;
 
 void TaskScheduler(void);
-void callbackScanButton(void);
+//void callbackScanButton(void);//в дальнейшем определить для Button
 void callbackOutputDisplay(void);
 void callbackPressureSenser(void);
 void callbackImuSenser(void);
