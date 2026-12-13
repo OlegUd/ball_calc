@@ -27,7 +27,6 @@
 //  Прототипы глобальных функций и объекты
 //******************************************************************************
 
-
 void setupTrm(void);
 void outputDisplay(void);
 
@@ -88,14 +87,25 @@ void setupTrm()
 void outputDisplay()
 {
   static int prevScreen = -1;
+  static byte flagBc = 0; // 0 = готов к новому нажатию, 1 = ждём отпускания
 
   if (digitalRead(pSetup) == 0)
   {
     selectScreen = scrSetup;
   }
-  if (digitalRead(pBc) == 0)
+
+  // BC: срабатывание только по фронту нажатия, а не пока кнопка удерживается.
+  // Иначе при удержании pBc calculBc() вызывается каждые 90 мс (тик taskOutputDisplay),
+  // и _SERIAL_BC печатает блок много раз подряд.
+
+  if (digitalRead(pBc) == 0 && flagBc == 0)
   {
     selectScreen = calculBC;
+    flagBc = 1; // ждём отпускания
+  }
+  if (digitalRead(pBc) == 1 && flagBc == 1)
+  {
+    flagBc = 0; // отпущена — готовы к следующему нажатию
   }
 
   // При смене экрана сбросить флаги ввода у нового меню, чтобы не срабатывало
