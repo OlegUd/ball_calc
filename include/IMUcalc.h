@@ -2,11 +2,11 @@
 #define _IMUCALC_H
 
 //******************************************************************************
-//  Заголовочные файлы используемых модулей
+//  Секция include: здесь подключаются заголовочные файлы используемых модулей
 //******************************************************************************
 
 #include <MPU6050.h>
-#include "Incl.h"
+#include "Globals.h"
 
 //******************************************************************************
 //  Секция определения констант
@@ -37,9 +37,6 @@ void calculImu(void);
 //******************************************************************************
 //  Прототипы локальных функций и объектов
 //******************************************************************************
-
-int filterKihRoll(int);
-int filterKihPitch(int);
 
 //******************************************************************************
 //  Описания функций (сначала глобальных, потом локальных)
@@ -72,19 +69,10 @@ void calculImu(void)
   // Расчет Pitch & Rol в Комплементарном фильтре
   complRoll = 0.96 * (complRoll + gyrNorm.XAxis * dt) + 0.04 * accRoll;  //(˚) вокруг X (крена) 'roll (Y,Z)', завал влево/вправо
   complPitch = 0.7 * (complPitch + gyrNorm.YAxis * dt) + 0.3 * accPitch; //(˚) вокруг Y (тангажа) 'pitch (X,Z)' умц
-#if 1
   tiltGun = int(round(complRoll));
   // tiltGun = filterKihRoll(int(round(complRoll))); // получение угла roll из фильтра - крена винтовки
   targetAngle = int(round(complPitch));
   // targetAngle = filterKihPitch(int(round(complPitch))); // получение угла pitch из фильтра - угла места цели
-#else
-  /*
-  Можно поменять местами (tiltGun<-complPitch и targetAngle<-complRoll) дает более стабильные значения для умц,
-  возможно, что проблеммы в сенсере или в либе MPU6050
-  */
-  tiltGun = filterKihPitch(int(round(complPitch)));   // завал
-  targetAngle = filterKihRoll(int(round(complRoll))); // умц
-#endif
 
 #ifdef _SERIAL_IMU // вывод показаний IMU в SerialUSB
   _WRITE_TO_SERIAL("*============================================*", );
@@ -134,58 +122,6 @@ void calculImu(void)
   SerialUSB.println();
 #endif //_PROCESSING
 }
-
-/**
- * Не использую. Не получилось использовать одну функцию для фильтрации, двух углов, почему?
- *
- * https://habr.com/post/325590/
- * Функция рекурсивного фильтра скользящего среднего - конечной импульсной характеристикой (КИХ),
- * оптимизированного для целочисленной арифметики.
- * Длина фильтра, при длине фильтра, равной степеням двойки (2,4,8,16…),
- * можно заменить операцию деления (/) арифметическим сдвигом (>>),
- * операцию остаток от деления (%) — побитовой конъюнкцией (&).
- */
-#if 0
-#define _FILTER_LENGTH 4 // Длина фильтра
-  int filterKihRoll(int x)
-  {
-    static int n;
-    static int m[_FILTER_LENGTH];
-    static int y;
-    y = y + (x - m[n]);
-    m[n] = x;
-    n = (n + 1) % _FILTER_LENGTH;
-    return y /_FILTER_LENGTH;
-  }
-  int filterKihPitch(int x)
-  {
-#if 1
-    static int n;
-    static int m[_FILTER_LENGTH];
-    static int y;
-    y = y + (x - m[n]);
-    m[n] = x;
-    n = (n + 1) % _FILTER_LENGTH;
-    return y / _FILTER_LENGTH;
-
-    /**
-     * Реализация класического фильтра скользящего среднего - конечной импульсной характеристикой (КИХ)
-     * Результат фильтрации такого фильтра, есть среднее арифметическое последних N отсчетов входного сигнала.
-     */
-#else
-      static int m[_FILTER_LENGTH];
-      static int n;
-      m[n] = x;
-      n = (n + 1) % _FILTER_LENGTH;
-      x = 0;
-      for (int j = 0; j < _FILTER_LENGTH; j++)
-      {
-        x = x + m[j];
-      }
-      return (x / _FILTER_LENGTH);
-#endif
-  }
-#endif
 
 #endif
 

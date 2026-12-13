@@ -2,12 +2,13 @@
 #define _SCREENS_H
 
 //******************************************************************************
-//  Заголовочные файлы используемых модулей
+//  Секция include: здесь подключаются заголовочные файлы используемых модулей
 //******************************************************************************
 
 #include <Menu.h>
 #include <icns.h>
-#include "Incl.h"
+#include "Globals.h"
+#include "Config.h"
 #include "IMUcalib.h"
 
 //******************************************************************************
@@ -22,68 +23,18 @@
 //  Глобальные переменные
 //******************************************************************************
 
-//<-- флаг активности
-extern byte batteryCharge;  // Зарадяка батереи от 0 до 10 (0% до 100%)
-extern byte readsIMU;       //' = 1' MPU читается, ' = 0' MPU не читается
-extern byte readsPRS;       //' = 1' PRS читается, ' = 0' PRS не читается
-extern byte onOffPRS;       //' = 1' PRS  сенсер вкл., ' = 0' PRS сенсер выкл.
-extern byte onOffIMU;       //' = 1' сенсер вкл., ' = 0' сенсер выкл.
-extern byte demoWindTarget; //'demoWindTarget = 0' показ данных для ветера, 'demoWindTarget = 1' показ данных для цели
-extern byte demoRangeSize;  //'demoRangeSize = 0' показ данных для цели в милах, 'demoRangeSize = 1' показ данных для дальности,
-
-//<-- значения полученные расчетом БК
-extern float correcVert_ml;
-extern float correcHoriz_ml;
-
-//<-- значения для расчета БК
-extern float range;     // Key дальность 360
-extern float dirWind;   // Key ветр направление 8
-extern float spWind;    // Key ветр скорость 2
-extern float dirTarget; // Key цель направление 10
-extern int spTarget;    // Key цель скорость 4
-extern float mlTarget;  // Key цель в милах 5.0
-extern int twist;       // Rifle твист 320
-extern int muzzleV;     // Rifle начальная скорость пули 803
-extern int rangeZero;   // Rifle нуль пристрелки 100
-extern int scopH;       // Rifle высота установки опт. прицела 46
-extern int sizeTarget;  // Scope цель размер 100 см
-extern float scopClick; // Scope цена клика опт. прицела
-extern float caliber;   // Bullet калибр
-extern float bc1;       // Bullet БК1 0.44
-extern float bulWeight; // Bullet вес пули 11.34
-extern float bulLength; // Bullet длина пули 32.54
-
-//<-- значения для PRS вручную
-extern int temperatureManC;  // вручную температура (С˚)
-extern int pressureManMmHg;  // вручную давление (mmHg)
-extern int altitudeManMeter; // вручную высота (m)
-
-//<-- значения для PRS сенсер
-extern float temperatureSensC;   // сенсер температура (С˚)
-extern float pressureSensMmHg;   // сенсер давление (mmHg)
-extern float altitudeSensMeters; // сенсер ввысота (m)
-
-//<-- значение для IMU
-extern int targetAngle;       //(˚), сенсер, умц вверх/вниз
-extern int tiltGun;           //(˚), сенсер, крен влево/вправо
-extern int tiltCritic;        //(˚), критичный крен винтовки
-extern int targetAngleManual; //(˚), вручную, умц
-
 //******************************************************************************
 //  Прототипы глобальных функций и объекты
 //******************************************************************************
 
-extern void calculBc(void);
-extern bool callbackCalibrateImu(void);
+
 void setupTrm(void);
-void screenInfoBc(void);
 void outputDisplay(void);
 
 //******************************************************************************
 //  Прототипы локальных функций и объектов
 //******************************************************************************
 
-Menu Trm;
 Menu Key;
 Menu Setup;
 Menu Envirn;
@@ -132,18 +83,6 @@ void setupTrm()
   Trm.printlnStrTrm("Device initialization");
   Trm.printlnStrTrm("---------------------");
   Trm.printlnStrTrm("+ SSD1306 initialized");
-}
-
-void screenInfoBc()
-{
-  Trm.clearTrm();
-  Trm.printlnStrTrm("v5.1");
-  Trm.printlnStrTrm("---------------------");
-  Trm.printlnStrTrm("TaskScheduler use");
-  Trm.printlnStrTrm("One screen");
-  Trm.printlnStrTrm("Calibration MPU");
-  Trm.printlnStrTrm("No saving to flash");
-  Trm.printlnStrTrm("No sleep");
 }
 
 void outputDisplay()

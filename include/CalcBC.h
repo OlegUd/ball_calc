@@ -1,7 +1,13 @@
 #ifndef _CALCBC_H
 #define _CALCBC_H
 
-#include "Incl.h"
+//******************************************************************************
+//  Секция include: здесь подключаются заголовочные файлы используемых модулей
+//******************************************************************************
+
+
+#include "Config.h"
+#include "Globals.h"
 
 //******************************************************************************
 //  Секция определения констант
@@ -14,43 +20,6 @@
 //******************************************************************************
 //  Глобальные переменные
 //******************************************************************************
-
-//<-- значения полученные расчетом БК
-extern float correcVert_ml;
-extern float correcHoriz_ml;
-//<-- флаг активности
-extern byte onOffPRS, onOffIMU;
-//<-- значения используемые для расчета БК
-extern float range;     // Key дальность 360
-extern float dirWind;   // Key ветр направление 8
-extern float spWind;    // Key ветр скорость 2
-extern float dirTarget; // Key цель направление 10
-extern int spTarget;    // Key цель скорость 4
-extern float mlTarget;  // Key цель в милах 5.0
-extern int twist;       // Rifle твист 320
-extern int muzzleV;     // Rifle начальная скорость пули 803
-extern int rangeZero;   // Rifle нуль пристрелки 100
-extern int scopH;       // Rifle высота установки опт. прицела 46
-extern int sizeTarget;  // Scope цель размер 180
-extern float scopClick; // Scope цена клика опт. прицела
-extern float caliber;   // Bullet калибр
-extern float bc1;       // Bullet БК1 0.44
-extern float bulWeight; // Bullet вес пули 11.34
-extern float bulLength; // Bullet длина пули 32.54
-//<-- значения атмосферы вручную
-extern int temperatureManC;  // вручную температура (С˚)
-extern int pressureManMmHg;  // вручную давление (mmHg)
-extern int altitudeManMeter; // вручную высота (m)
-//<-- значения атмосферы от сенсеров
-extern float temperatureSensC;      // сенсер температура (С˚)
-extern float temperatureSensF;      // сенсер температура (F˚)
-extern float pressureSensMmHg;      // сенсер давление (mmHg)
-extern float pressureSensMillibars; // сенсер давление (millibars)
-extern float altitudeSensMeters;    // сенсер ввысота (m)
-extern float altitudeSensFeet;      // сенсер ввысота (feet)
-//<-- значение углов
-extern int targetAngle;       //(˚), сенсер, умц вверх/вниз
-extern int targetAngleManual; //(˚), вручную, умц
 
 //******************************************************************************
 //  Прототипы глобальных функций и объекты

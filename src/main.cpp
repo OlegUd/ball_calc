@@ -1,5 +1,5 @@
 //******************************************************************************
-//  Заголовочные файлы используемых модулей
+//  Секция include: здесь подключаются заголовочные файлы используемых модулей
 //******************************************************************************
 
 #include <Arduino.h>
@@ -10,7 +10,7 @@
 #include "CalcBC.h"
 #include "IMUcalib.h"
 #include "IMUcalc.h"
-// #include "Incl.h"
+#include "Globals.h"
 
 //******************************************************************************
 //  Не изменять! Очередность '#define _TIMECRITICAL' и '#include <TaskScheduler.h>'
@@ -102,6 +102,7 @@ int targetAngleManual = 0;    //(˚), вручную, умц
 //  Прототипы локальных функций и объектов
 //******************************************************************************
 
+Menu Trm;
 Scheduler events;
 
 void TaskScheduler(void);
@@ -231,8 +232,6 @@ void callbackPressureSenser()
   }
   else
   {
-    // по флагPRS отключения запустить задачу
-    // флагPRS поднять
     if (taskBarometerSenser.isFirstIteration())
     {
       firstPressureSenser();

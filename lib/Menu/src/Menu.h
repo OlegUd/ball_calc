@@ -11,26 +11,8 @@
 #include <Helvetica9pt7b.h> //h => ('A-Z' 13 тчк, '0-9' 12 тчк, 'a-z' 10-13 тчк)
                             //до след. символа по оси х ('0-9' 10 тчк, '.' 5 тчк, '-' 6 тчк)
 
-// инициализация дисплея
-#define OLED_MOSI 9
-#define OLED_CLK 10
-#define OLED_DC 11
-#define OLED_CS 12
-#define OLED_RESET 13
+#include "Config.h"
 
-/** Пины для меню и инициализации в `setupButton` **/
-enum pinMenu
-{
-  pRight = 0, // p "ВПРАВО"
-  pLeft = 1,  // p "ВЛЕВО"
-  pSetup = 2, // p "Установки"
-  // pWind = 3,     //p "Ветер"
-  // pTarget = 4,   //p "Цель
-  pBc = 5,   // p "ВС"
-  pUse = 6,  // p "ВВОДА"
-  pUp = 7,   // p "ВВЕРХ"
-  pDown = 8, // p "ВНИЗ"
-};
 /** Управление меню **/
 struct button
 {
