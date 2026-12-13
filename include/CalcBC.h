@@ -83,7 +83,6 @@ void calculBc()
   float rangeZero_Yards = rangeZero / 0.9144;
   // Drop (inches)
   float dropInches = pow((41.68 / muzzleV_fps) / ((1 / (range_Yards)) - (1 / (adjRetardationCoeff - (0.75 + 0.00006 * range_Yards) * retardationCoeffRate * range_Yards))), 2);
-  // Drop at Zero - проверить вместо 0.5 должен быть 'retardationCoeffRate'???
   float dropAtZero = pow((41.68 / muzzleV_fps) / ((1 / (rangeZero_Yards)) - (1 / (adjRetardationCoeff - (0.75 + 0.00006 * rangeZero_Yards) * retardationCoeffRate * rangeZero_Yards))), 2);
   // Высота прицела (inches)
   float scopH_inches = scopH / 25.4;
