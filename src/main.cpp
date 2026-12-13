@@ -2,9 +2,7 @@
 //  Заголовочные файлы используемых модулей
 //******************************************************************************
 
-
 #include <Arduino.h>
-//#include "main.h"
 #include "PinBc.h"
 #include "Screens.h"
 #include "Utilit.h"
@@ -12,13 +10,13 @@
 #include "CalcBC.h"
 #include "IMUcalib.h"
 #include "IMUcalc.h"
-#include "Incl.h"
+// #include "Incl.h"
 
 //******************************************************************************
 //  Не изменять! Очередность '#define _TIMECRITICAL' и '#include <TaskScheduler.h>'
 //******************************************************************************
 
-//#define _TIMECRITICAL // Включить отслеживания выполнения задач +
+// #define _TIMECRITICAL // Включить отслеживания выполнения задач +
 
 #ifdef _TIMECRITICAL
 /*`_TASK_TIMECRITICAL` - отслеживание выполняемости задач (успевают ли?) дифайн из `TaskScheduler.h`,
@@ -107,7 +105,7 @@ int targetAngleManual = 0;    //(˚), вручную, умц
 Scheduler events;
 
 void TaskScheduler(void);
-//void callbackScanButton(void);//в дальнейшем определить для Button
+// void callbackScanButton(void);//в дальнейшем определить для Button
 void callbackOutputDisplay(void);
 void callbackPressureSenser(void);
 void callbackImuSenser(void);
