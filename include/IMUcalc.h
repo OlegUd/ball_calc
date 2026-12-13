@@ -78,8 +78,10 @@ void calculImu(void)
   targetAngle = int(round(complPitch));
   // targetAngle = filterKihPitch(int(round(complPitch))); // получение угла pitch из фильтра - угла места цели
 #else
-                                                                         // Можно поменять местами (tiltGun<-complPitch и targetAngle<-complRoll) дает более стабильные значения для умц,
-  // возможно, что проблеммы в сенсере или в либе MPU6050
+  /*
+  Можно поменять местами (tiltGun<-complPitch и targetAngle<-complRoll) дает более стабильные значения для умц,
+  возможно, что проблеммы в сенсере или в либе MPU6050
+  */
   tiltGun = filterKihPitch(int(round(complPitch)));   // завал
   targetAngle = filterKihRoll(int(round(complRoll))); // умц
 #endif
