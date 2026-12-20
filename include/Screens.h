@@ -100,9 +100,28 @@ void outputDisplay()
 
   if (digitalRead(pBc) == 0 && flagBc == 0)
   {
+#ifdef _TEST_RANGE_CYCLE
+    // Временный тест: одно нажатие pBc → 7 блоков _SERIAL_BC для range 100..700 м.
+    // selectScreen не переключаем (остаёмся на scrKey), range/demoRangeSize
+    // восстанавливаем после теста — экран Key не «съезжает».
+    static const float testRanges[7] = {100.0f, 200.0f, 300.0f, 400.0f, 500.0f, 600.0f, 700.0f};
+    float savedRange = range;
+    byte savedDemoRangeSize = demoRangeSize;
+    demoRangeSize = RANGE;
+    for (byte i = 0; i < 7; i++)
+    {
+      range = testRanges[i];
+      calculBc();
+    }
+    range = savedRange;
+    demoRangeSize = savedDemoRangeSize;
+    flagBc = 1;
+#else
     selectScreen = calculBC;
     flagBc = 1; // ждём отпускания
+#endif
   }
+
   if (digitalRead(pBc) == 1 && flagBc == 1)
   {
     flagBc = 0; // отпущена — готовы к следующему нажатию
