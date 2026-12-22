@@ -39,6 +39,7 @@
 // #define _SERIAL_PR_TIMER // Значение времни опроса PR, одновременный вывод с первичным +
 
 #define _SERIAL_BC // Значения BC для вывода в сериал +
+#define _USE_TINY_BCLIBC // использование расчета (https://github.com/ballistics-lab/bclibc/tree/main/tiny_bclibc)
 //#define _TEST_RANGE_CYCLE // для теста поправок: 1 нажатие pBc → range 100/200/300/400/500/600/700 м
 // #define _PROCESSING // Значения calculImu для вывода для PROCESSING - не получилось со скейчем в PROCESSING, данные передаются!!!
 
